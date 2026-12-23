@@ -22,8 +22,9 @@ just check            # everything CI runs: Ruff format check + lint, ty, import
 docker compose --profile app up -d --build   # the whole system, for load tests (phase 5)
 ```
 
-Before finishing a change, `just check` must pass. Develop inside WSL2 (the repo lives in
-`~/code`, never on `/mnt/c`; see the stack notes).
+Before finishing a change, `just check` must pass. Development is on native Windows; CI
+runs the same command on Linux, so code must work on both. Create event loops only through the
+shared factory (psycopg's async mode doesn't work with Windows' default loop).
 
 ## Layout
 

@@ -27,15 +27,19 @@ pinned at bootstrap after checking current docs.
 
 ### 1. Bootstrap
 
-- **Prerequisites:** the repo moved into WSL2 (`~/code/zen_dev_ad_slot_engine`, not `/mnt/c`), with
-  Docker Desktop's WSL integration, `uv` and `just`; editor and Claude Code opened from WSL.
+- **Prerequisites:** a current `uv`, `just` and Docker Desktop on Windows. Daily work runs natively on
+  Windows with Postgres and Grafana in Docker; load tests and drills run the app in Linux containers
+  (phase 5). WSL2 was considered and dropped: without Celery, little here needs it.
 - **Built:** the uv project (package `ad_sales`, empty modules so the import contracts bind), Ruff,
   ty, import-linter, pre-commit (Ruff, gitleaks), `.gitattributes` (LF), the `justfile`, `Settings`
   with its validators, JSON logs, `/healthz` and `/readyz`, Alembic creating schema `booking`, and
-  Compose with Postgres and otel-lgtm.
+  Compose with Postgres and otel-lgtm, on ports the other projects don't use. One event-loop
+  factory for the API, worker and tests, because psycopg's async mode doesn't work with Windows'
+  default loop. A GitHub Actions workflow running `just check` on Linux.
 - **Tests:** each `Settings` validator refuses its bad combination; `/readyz` with Postgres stopped;
   migrations up → down → up; a forbidden import fails the contracts.
-- **Done:** `just check` green from a clean clone; `just up` healthy.
+- **Done:** `just check` green from a clean clone on Windows, and on Linux in GitHub Actions;
+  `just up` healthy.
 
 ### 2. Holds and contention
 
@@ -89,7 +93,7 @@ pinned at bootstrap after checking current docs.
 - **Tests:** a rolled-back booking emits nothing; `hold.expired` is sent once for a hold freed over
   two sweeps; a relay crash between publish and mark applies once; a late commit with a smaller id
   is still sent; concurrent duplicates apply once; retryable and poison messages; failing publisher;
-  worker stopped and restarted; the planner is deterministic, respects separation and daypart, and
+  worker stopped and restarted (clean shutdown on a stop signal is tested on Linux, in CI); the planner is deterministic, respects separation and daypart, and
   leaves the spot on the backlog when nothing fits.
 - **Done:** a preemption produces a held makegood offer through the queue.
 
