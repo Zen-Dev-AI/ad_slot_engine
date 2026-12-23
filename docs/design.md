@@ -103,7 +103,8 @@ on a few rows.** Load-test targets sit far above the real volume on purpose.
 the lock is held. **(A)** 2–5 ms for a single-break hold → 200–500 transactions/s on one break, so
 100 attempts drain in ≤ 0.5 s. A 20-break hold keeps 20 rows locked for **(A)** 10–20 ms; 100 of
 those overlapping on one break queue for 1–2 s, past the target. Hence set-based statements,
-nothing slow inside the transaction and a `lock_timeout`. The wide-hold load test measures it.
+nothing slow inside the transaction and a `lock_timeout`. [load-test.md](load-test.md) has the
+measurements.
 
 **Connections** (one budget in `Settings`, validated at startup):
 
@@ -113,6 +114,9 @@ nothing slow inside the transaction and a `lock_timeout`. The wide-hold load tes
 | worker | 2 | pool 5, plus 1 session for loop locks | 12 |
 | migrate | 1 | 1 | 1 |
 | **total** | | | **61 < 100 − 3 reserved − 10 headroom** |
+
+The latency targets need 6 API processes, one CPU each: 85 connections, still inside the budget.
+What runs out first is Python's CPU, not Postgres ([load-test.md](load-test.md)).
 
 **At 10×** (50 stations): 8M breaks and 18M spots, still one primary. `breaks`, `spots` and
 `spot_history` get monthly partitions. What doesn't change is contention per hot break: one row,
@@ -523,7 +527,7 @@ for drift. Consumers must not rely on order.
 | **Hold-expiry storm** | Avails look full for a few seconds; bookings reclaim at once | Set-based sweeps with `SKIP LOCKED`; reclaim | Drill: 10k holds, one `expires_at` |
 | **Deadlock** | An invisible retry, or a 503 after 3 | One lock order behind helpers; alert on any | Phase 2 test; drill |
 | **A code path loses the guard** | A 500, never an oversell | The capacity `CHECK` (`23514`) | Drill |
-| **A migration locks `breaks`** | Every booking stalls | Migration `lock_timeout` with retry, `CONCURRENTLY`, `NOT VALID` then `VALIDATE`, expand then contract; Squawk | Drill |
+| **A migration locks `breaks`** | Bookings wait up to 500 ms per try | `lock_timeout` 500 ms, well below the bookings' 2 s, retried by `ads migrate`; `CONCURRENTLY`, `NOT VALID` then `VALIDATE`, expand then contract; Squawk | Drill |
 | **Postgres down or pool exhausted** | `503 dependency_unavailable` | `pool_timeout` 2 s instead of hanging; one connection budget | Phase 1 (`/readyz`); the rest in later.md |
 | **Worker down** | Confirm still exact, offers and events wait | Reclaim; the outbox keeps events; loop-age alert | Phase 4: stop and restart |
 | **Two copies of a loop** | Nothing | Every loop tolerates overlap | Phases 2 and 4 |
@@ -552,7 +556,7 @@ Routes under `/v1/booking`, JSON. The OpenAPI document is committed and checked 
 - **Errors:** RFC 9457 with a stable `code`, `retryable` and details an agent can act on.
   `409`: `break_full`, `separation_conflict`, `position_taken`, `break_aired`, `break_outside_line` (daypart or
   flight), `spots_per_week_exceeded`, `preemption_not_possible`, `offer_exists`, `invalid_state`.
-  Others: `hold_expired` 410, `validation_failed` and `idempotency_key_reused` 422, `not_found` 404, `unauthenticated` 401, `forbidden` 403,
+  Others: `internal_error` 500 (a bug on our side, never with its details), `hold_expired` 410, `validation_failed` and `idempotency_key_reused` 422, `not_found` 404, `unauthenticated` 401, `forbidden` 403,
   `request_too_large` 413, `lock_timeout`, `dependency_unavailable` and `request_timeout` 503 (the retryable ones).
 - **Idempotency keys**, required on every `POST`: `(client_id, key)`, a hash of the request, the
   response, and an expiry of 24 h. The key row is inserted **in the booking's own transaction**, so a
@@ -560,7 +564,10 @@ Routes under `/v1/booking`, JSON. The OpenAPI document is committed and checked 
   runs in a savepoint and the key commits with the error. 5xx responses aren't stored.
 - **Lists** use keyset cursors, never offsets. Avails aren't paged: the range is at most 35 days. **Body size** is counted while it's received.
 
-**Observability.** structlog JSON logs with `trace_id`; OpenTelemetry to `grafana/otel-lgtm`. The
+**Observability.** structlog JSON logs with `trace_id`; OpenTelemetry to `grafana/otel-lgtm`, with
+one dashboard and the alerts below as code in `docker/grafana/`. `ADS_OTEL_TRACE_RATIO` samples
+traces (all of them by default, 1 in 10 under load), because tracing took a third of the
+API's CPU time per booking (profiled locally, not committed). The
 outbox row and the message carry `traceparent`, so one trace runs from a preemption request to the
 makegood offer it caused. Gauges are set for every label value on each collection, 0 when empty,
 and every worker process reports them, so a hung one is noticed.
@@ -575,6 +582,7 @@ and every worker process reports them, so a hung one is noticed.
 | `worker_loop_last_success_age_seconds{loop}` | 2 | > 60 s + 3 × interval |
 | `makegood_backlog` | 3 | — |
 | `outbox_lag_seconds`, `dlq_depth` | 4 | > 30 s; > 0 |
+| `http_server_request_duration_seconds` (from OpenTelemetry) | 5 | any 500 |
 
 ## 13. Module boundaries and config
 

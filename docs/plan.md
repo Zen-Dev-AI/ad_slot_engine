@@ -144,4 +144,5 @@ pinned at bootstrap after checking current docs.
 | 2. Holds and contention | Done 2026-12-23 |
 | 3. Preemption and makegoods | Done 2026-12-23 |
 | 4. Outbox and the makegood planner | Done 2026-12-23 |
-| 5–6 | Not started |
+| 5. Load test and break it | Done 2026-12-23 |
+| 6. Write it up | Written 2026-12-23; the 5-minute walkthrough is still to rehearse |

@@ -1,0 +1,97 @@
+{
+  "scenario": "hot_break",
+  "commit": "062ed82",
+  "started": "2026-12-23T21:59:17+00:00",
+  "settings": {
+    "api_processes": "4"
+  },
+  "k6": {
+    "outcomes{op:hold,outcome:ok}": {
+      "rate": 1.3635063749956549,
+      "count": 40
+    },
+    "outcomes{op:hold,outcome:deadlock}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration{expected_response:true}": {
+      "min": 38.3398,
+      "med": 213.56855000000002,
+      "p(95)": 372.25987499999997,
+      "p(99)": 470.945292,
+      "max": 494.5423,
+      "count": 1000
+    },
+    "outcomes{op:hold,outcome:no_response}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_failed": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 1000
+    },
+    "outcomes{op:hold,outcome:break_full}": {
+      "count": 960,
+      "rate": 32.724152999895715
+    },
+    "outcomes{op:hold,outcome:internal_error}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration{name:hold}": {
+      "min": 38.3398,
+      "med": 213.56855000000002,
+      "p(95)": 372.25987499999997,
+      "p(99)": 470.945292,
+      "max": 494.5423,
+      "count": 1000
+    },
+    "outcomes{op:hold,outcome:lock_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration": {
+      "max": 494.5423,
+      "count": 1000,
+      "min": 38.3398,
+      "med": 213.56855000000002,
+      "p(95)": 372.25987499999997,
+      "p(99)": 470.945292
+    },
+    "outcomes": {
+      "count": 1000,
+      "rate": 34.087659374891366
+    },
+    "outcomes{op:hold,outcome:request_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:statement_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:dependency_unavailable}": {
+      "count": 0,
+      "rate": 0
+    }
+  },
+  "events": {
+    "events": 55,
+    "p50_s": 0.11,
+    "p99_s": 0.211,
+    "max_s": 0.211
+  },
+  "invariants": {
+    "breaks over capacity": 0,
+    "counter differs from the spots": 0,
+    "competitors in one break": 0,
+    "illegal preemptions": 0,
+    "spots that disagree with their hold": 0,
+    "lines over their weekly spots": 0,
+    "spots with two accepted makegoods": 0,
+    "preemptions without exactly one event": 0,
+    "events still unpublished": 0,
+    "preemptions the planner never handled": 0
+  }
+}

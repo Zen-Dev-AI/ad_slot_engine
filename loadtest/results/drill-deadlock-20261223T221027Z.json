@@ -1,0 +1,241 @@
+{
+  "drill": "deadlock",
+  "started": "2026-12-23T22:10:27+00:00",
+  "commit": "062ed82",
+  "invariants": {
+    "breaks over capacity": 0,
+    "counter differs from the spots": 0,
+    "competitors in one break": 0,
+    "illegal preemptions": 0,
+    "spots that disagree with their hold": 0,
+    "lines over their weekly spots": 0,
+    "spots with two accepted makegoods": 0,
+    "preemptions without exactly one event": 0,
+    "events still unpublished": 0,
+    "preemptions the planner never handled": 0
+  },
+  "broken": {
+    "k6": {
+      "outcomes{op:hold,outcome:dependency_unavailable}": {
+        "count": 295,
+        "rate": 8.193994753460155
+      },
+      "http_req_duration{name:hold}": {
+        "min": 1869.022,
+        "med": 2825.94755,
+        "p(95)": 8568.611525,
+        "p(99)": 11133.480233999997,
+        "max": 14226.1964,
+        "count": 500
+      },
+      "outcomes{op:hold,outcome:deadlock}": {
+        "count": 2,
+        "rate": 0.05555250680311969
+      },
+      "http_req_duration{name:release}": {
+        "max": 22.036,
+        "count": 2,
+        "min": 20.471,
+        "med": 21.253500000000003,
+        "p(95)": 21.95775,
+        "p(99)": 22.02035
+      },
+      "outcomes{op:hold,outcome:internal_error}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes": {
+        "count": 502,
+        "rate": 13.943679207583044
+      },
+      "outcomes{op:release,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:ok}": {
+        "count": 2,
+        "rate": 0.05555250680311969
+      },
+      "outcomes{op:release,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration": {
+        "max": 14226.1964,
+        "count": 502,
+        "min": 20.471,
+        "med": 2815.21725,
+        "p(95)": 8567.43922,
+        "p(99)": 11129.646595
+      },
+      "outcomes{op:release,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:internal_error}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:ok}": {
+        "count": 2,
+        "rate": 0.05555250680311969
+      },
+      "outcomes{op:hold,outcome:lock_timeout}": {
+        "count": 199,
+        "rate": 5.527474426910409
+      },
+      "outcomes{op:release,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:request_timeout}": {
+        "rate": 0.05555250680311969,
+        "count": 2
+      },
+      "outcomes{op:release,outcome:lock_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:dependency_unavailable}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_failed": {
+        "rate": 0.9920318725099602,
+        "passes": 498,
+        "fails": 4
+      },
+      "http_req_duration{expected_response:true}": {
+        "max": 7534.6784,
+        "count": 4,
+        "min": 20.471,
+        "med": 2797.2358,
+        "p(95)": 7240.341979999999,
+        "p(99)": 7475.811115999999
+      }
+    },
+    "deadlocks": 90,
+    "alerts": [
+      "A deadlock was retried",
+      "The API answers 500"
+    ]
+  },
+  "fixed": {
+    "k6": {
+      "outcomes{op:release,outcome:lock_timeout}": {
+        "rate": 0,
+        "count": 0
+      },
+      "outcomes{op:hold,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:dependency_unavailable}": {
+        "count": 19,
+        "rate": 0.7361149313754143
+      },
+      "http_req_duration": {
+        "p(99)": 3662.0383399999996,
+        "max": 3796.0914,
+        "count": 983,
+        "min": 143.6869,
+        "med": 2448.5312,
+        "p(95)": 3483.78209
+      },
+      "outcomes{op:hold,outcome:ok}": {
+        "count": 483,
+        "rate": 18.712816413385532
+      },
+      "outcomes{op:release,outcome:internal_error}": {
+        "rate": 0,
+        "count": 0
+      },
+      "outcomes{op:hold,outcome:lock_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{expected_response:true}": {
+        "p(95)": 3489.01596,
+        "p(99)": 3663.33182,
+        "max": 3796.0914,
+        "count": 947,
+        "min": 143.6869,
+        "med": 2483.3783
+      },
+      "http_req_duration{name:hold}": {
+        "max": 3742.4156,
+        "count": 500,
+        "min": 143.6869,
+        "med": 2513.59375,
+        "p(95)": 3450.457755,
+        "p(99)": 3665.0751319999995
+      },
+      "outcomes{op:hold,outcome:internal_error}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:dependency_unavailable}": {
+        "rate": 0.6586291491253706,
+        "count": 17
+      },
+      "http_req_duration{name:release}": {
+        "min": 194.1369,
+        "med": 2372.0505,
+        "p(95)": 3538.53721,
+        "p(99)": 3661.194226,
+        "max": 3796.0914,
+        "count": 483
+      },
+      "outcomes{op:release,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:ok}": {
+        "count": 464,
+        "rate": 17.976701482010117
+      },
+      "http_req_failed": {
+        "rate": 0.03662258392675483,
+        "passes": 36,
+        "fails": 947
+      },
+      "outcomes": {
+        "count": 983,
+        "rate": 38.08426197589643
+      },
+      "outcomes{op:release,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      }
+    },
+    "deadlocks": 0
+  }
+}
