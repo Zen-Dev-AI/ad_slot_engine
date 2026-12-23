@@ -1,6 +1,6 @@
 # Implementation plan
 
-_Last updated: 2026-12-23. Status: draft for review (revision 3)._
+_Last updated: 2026-12-23. Status: approved 2026-12-23 (revision 3)._
 
 The booking core of a TV ad sales company, from the
 [ad-sales-platform](../../zen_dev_projects_planning/projects/ad-sales-platform/README.md) planning
@@ -130,5 +130,5 @@ pinned at bootstrap after checking current docs.
 
 | Phase | Status |
 | --- | --- |
-| 0. Design | Revision 2 approved 2026-12-21; revision 3 draft for review |
+| 0. Design | Done: revision 3 approved 2026-12-23 |
 | 1–6 | Not started |
