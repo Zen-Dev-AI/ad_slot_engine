@@ -142,4 +142,5 @@ pinned at bootstrap after checking current docs.
 | 0. Design | Done: revision 3 approved 2026-12-23 |
 | 1. Bootstrap | Done 2026-12-23 |
 | 2. Holds and contention | Done 2026-12-23 |
-| 3–6 | Not started |
+| 3. Preemption and makegoods | Done 2026-12-23 |
+| 4–6 | Not started |

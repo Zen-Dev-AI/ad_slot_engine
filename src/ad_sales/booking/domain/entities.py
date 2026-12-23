@@ -77,3 +77,11 @@ class NewSpot:
     break_id: UUID
     airs_at: datetime
     position: str = "any"
+
+
+@dataclass(frozen=True, slots=True)
+class Offer:
+    id: UUID
+    preempted_spot_id: UUID
+    hold_id: UUID
+    status: str

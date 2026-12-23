@@ -267,6 +267,7 @@ included. Broadcast weeks run Monday to Sunday, which is what "spots per week" c
 | Only confirmed spots are preempted | Victim selection | Code |
 | **No confirm after expiry** | `UPDATE holds … WHERE status = 'active' AND expires_at > clock_timestamp()` | Yes, by the database clock |
 | **Nothing happens to an aired break** | `expires_at` is capped at the earliest `airs_at`, so the confirm check covers airing too. Hold, preempt, cancel and makegood check `airs_at` under the break lock → `409 break_aired` | Holds and preemption yes, cancel in code |
+| A makegood hold ends only through its offer | Confirm and release refuse it: `409 invalid_state` | Code |
 | Spots per week on a line | Counted under the line's row lock. A preempted spot still counts, its makegood doesn't | Code |
 | Every spot change is in the history | Two statement-level triggers on `spots` (`AFTER INSERT` and `AFTER UPDATE`: Postgres doesn't allow transition tables on a combined one) write `spot_history` in the same transaction | Yes |
 

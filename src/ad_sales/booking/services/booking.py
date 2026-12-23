@@ -12,14 +12,18 @@ from ad_sales.booking.public import (
     AvailView,
     Caller,
     CreateLine,
+    CreateOffer,
     CreateOrder,
     HoldView,
     LineView,
+    OfferView,
     OrderView,
     PlaceHold,
+    Preempt,
+    PreemptionView,
     SpotView,
 )
-from ad_sales.booking.services import holds, metrics
+from ad_sales.booking.services import holds, makegoods, metrics, preemption
 from ad_sales.booking.services.ports import Store, UnitOfWork
 from ad_sales.platform.db import retry_deadlocks
 from ad_sales.platform.errors import PlatformError
@@ -79,6 +83,49 @@ class Booking:
         return await self._write(
             "cancel", caller, SpotView, lambda s: holds.cancel_spot(s, spot_id), spot_id
         )
+
+    async def preempt(self, caller: Caller, command: Preempt) -> PreemptionView:
+        return await self._write(
+            "preempt",
+            caller,
+            PreemptionView,
+            lambda s: preemption.preempt(s, command),
+            command,
+        )
+
+    async def create_offer(
+        self, caller: Caller, spot_id: UUID, command: CreateOffer
+    ) -> OfferView:
+        return await self._write(
+            "create_offer",
+            caller,
+            OfferView,
+            lambda s: makegoods.create_offer(s, spot_id, command),
+            command,
+            spot_id,
+        )
+
+    async def accept_offer(self, caller: Caller, offer_id: UUID) -> OfferView:
+        return await self._write(
+            "accept_offer",
+            caller,
+            OfferView,
+            lambda s: makegoods.accept_offer(s, offer_id),
+            offer_id,
+        )
+
+    async def reject_offer(self, caller: Caller, offer_id: UUID) -> OfferView:
+        return await self._write(
+            "reject_offer",
+            caller,
+            OfferView,
+            lambda s: makegoods.reject_offer(s, offer_id),
+            offer_id,
+        )
+
+    async def get_offer(self, offer_id: UUID) -> OfferView:
+        async with self._uow.begin(actor="", reason="read") as store:
+            return await makegoods.read_offer(store, offer_id)
 
     async def get_hold(self, hold_id: UUID) -> HoldView:
         async with self._uow.begin(actor="", reason="read") as store:

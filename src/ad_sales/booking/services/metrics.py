@@ -23,6 +23,10 @@ hold_expiry_lag = meter.create_gauge(
     unit="s",
     description="Age of the oldest expired hold still taking up seconds",
 )
+makegood_backlog = meter.create_gauge(
+    "makegood_backlog",
+    description="Preempted spots with no open, accepted or rejected offer",
+)
 loop_age = meter.create_gauge(
     "worker_loop_last_success_age_seconds",
     unit="s",
@@ -30,4 +34,7 @@ loop_age = meter.create_gauge(
 )
 
 # Set from one query by ``loops.gauges``, keyed by its column names.
-DATABASE_GAUGES = {"hold_expiry_lag": hold_expiry_lag}
+DATABASE_GAUGES = {
+    "hold_expiry_lag": hold_expiry_lag,
+    "makegood_backlog": makegood_backlog,
+}

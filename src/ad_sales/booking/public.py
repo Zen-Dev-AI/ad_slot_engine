@@ -64,6 +64,22 @@ class PlaceHold(Command):
     ttl_seconds: int = Field(default=900, ge=60, le=86_400)
 
 
+class Preempt(Command):
+    order_line_id: UUID
+    break_ids: Annotated[list[UUID], Field(min_length=1, max_length=MAX_SPOTS)]
+
+    @model_validator(mode="after")
+    def _one_spot_per_break(self) -> Self:
+        if len(set(self.break_ids)) != len(self.break_ids):
+            raise ValueError("a break may be named only once")
+        return self
+
+
+class CreateOffer(Command):
+    break_id: UUID
+    ttl_seconds: int = Field(default=72 * 3_600, ge=60, le=7 * 86_400)
+
+
 class AvailsQuery(Command):
     model_config = ConfigDict(populate_by_name=True, extra="forbid", frozen=True)
 
@@ -133,6 +149,18 @@ class HoldView(View):
     spots: list[SpotView]
 
 
+class PreemptionView(View):
+    spots: list[SpotView]
+    preempted: list[SpotView]
+
+
+class OfferView(View):
+    id: UUID
+    preempted_spot_id: UUID
+    status: str
+    hold: HoldView = Field(description="The replacement, held until it expires")
+
+
 class HistoryEntry(View):
     at: datetime
     from_status: str | None
@@ -178,6 +206,18 @@ class BookingService(Protocol):
     async def release_hold(self, caller: Caller, hold_id: UUID) -> HoldView: ...
 
     async def cancel_spot(self, caller: Caller, spot_id: UUID) -> SpotView: ...
+
+    async def preempt(self, caller: Caller, command: Preempt) -> PreemptionView: ...
+
+    async def create_offer(
+        self, caller: Caller, spot_id: UUID, command: CreateOffer
+    ) -> OfferView: ...
+
+    async def accept_offer(self, caller: Caller, offer_id: UUID) -> OfferView: ...
+
+    async def reject_offer(self, caller: Caller, offer_id: UUID) -> OfferView: ...
+
+    async def get_offer(self, offer_id: UUID) -> OfferView: ...
 
     async def get_hold(self, hold_id: UUID) -> HoldView: ...
 

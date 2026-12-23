@@ -9,7 +9,16 @@ import psycopg
 from ad_sales.booking.adapters.maintenance import PgMaintenance
 from ad_sales.booking.adapters.store import PgUnitOfWork
 from ad_sales.booking.api.auth import hash_key
-from ad_sales.booking.public import Caller, HoldView, PlaceHold, SpotRequest
+from ad_sales.booking.public import (
+    Caller,
+    CreateOffer,
+    HoldView,
+    OfferView,
+    PlaceHold,
+    Preempt,
+    PreemptionView,
+    SpotRequest,
+)
 from ad_sales.booking.services import holds
 from ad_sales.booking.services.booking import Booking
 from ad_sales.platform.config import Settings
@@ -134,6 +143,22 @@ class World:
     async def book(self, line: UUID, *breaks: UUID | SpotRequest) -> HoldView:
         hold = await self.hold(line, *breaks)
         return await self.booking.confirm_hold(self.caller, hold.id)
+
+    async def preempt(self, line: UUID, *breaks: UUID) -> PreemptionView:
+        command = Preempt(order_line_id=line, break_ids=list(breaks))
+        return await self.booking.preempt(self.caller, command)
+
+    async def bumped(self) -> tuple[UUID, UUID]:
+        """A line, and its spot that was just preempted."""
+        line, break_id = self.new_line(), self.new_break(30)
+        await self.book(line, break_id)
+        bumper = self.new_line("Law", "law", rate=20_000)
+        view = await self.preempt(bumper, break_id)
+        return line, view.preempted[0].id
+
+    async def offer(self, spot: UUID, break_id: UUID, ttl: int = 3_600) -> OfferView:
+        command = CreateOffer(break_id=break_id, ttl_seconds=ttl)
+        return await self.booking.create_offer(self.caller, spot, command)
 
     def expire(self, *holds: UUID) -> None:
         """Move holds into the past: the database clock can't be set forward.

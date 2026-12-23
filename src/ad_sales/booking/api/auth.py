@@ -71,4 +71,6 @@ def writer(*roles: str) -> Callable[..., Awaitable[Caller]]:
 
 
 BookerDep = Annotated[Caller, Depends(writer("ae", "agent"))]
+PreempterDep = Annotated[Caller, Depends(writer("ae", "traffic"))]
+OffererDep = Annotated[Caller, Depends(writer("traffic", "agent"))]
 CancellerDep = Annotated[Caller, Depends(writer("ae", "agent", "traffic"))]

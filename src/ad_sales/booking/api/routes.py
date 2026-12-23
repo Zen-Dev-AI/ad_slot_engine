@@ -3,26 +3,36 @@
 import base64
 import binascii
 from collections.abc import AsyncGenerator, Sequence
-from typing import Annotated, Any, Protocol
+from typing import Annotated, Any, Literal, Protocol
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from ad_sales.booking.api.auth import BookerDep, CancellerDep, authenticate
+from ad_sales.booking.api.auth import (
+    BookerDep,
+    CancellerDep,
+    OffererDep,
+    PreempterDep,
+    authenticate,
+)
 from ad_sales.booking.api.errors import ApiError
 from ad_sales.booking.public import (
     AvailsQuery,
     AvailView,
     BookingService,
     CreateLine,
+    CreateOffer,
     CreateOrder,
     HistoryEntry,
     HoldView,
     LineView,
+    OfferView,
     OrderView,
     Page,
     PlaceHold,
+    Preempt,
+    PreemptionView,
     SpotView,
 )
 from ad_sales.platform.db import transaction
@@ -34,7 +44,8 @@ PROBLEMS: dict[int | str, dict[str, Any]] = {
         403: "forbidden",
         404: "not_found",
         409: "Refused: break_full, separation_conflict, position_taken, break_aired, "
-        "break_outside_line, spots_per_week_exceeded, invalid_state",
+        "break_outside_line, spots_per_week_exceeded, preemption_not_possible, "
+        "offer_exists, invalid_state",
         410: "hold_expired",
         413: "request_too_large",
         422: "validation_failed, idempotency_key_reused",
@@ -221,3 +232,53 @@ async def cancel_spot(
     spot_id: UUID, caller: CancellerDep, service: Service
 ) -> SpotView:
     return await service.cancel_spot(caller, spot_id)
+
+
+# --- preemption and makegoods ------------------------------------------------------
+
+
+@router.post("/preemptions", status_code=201)
+async def preempt(
+    command: Preempt, caller: PreempterDep, service: Service
+) -> PreemptionView:
+    return await service.preempt(caller, command)
+
+
+@router.post("/spots/{spot_id}/makegood-offers", status_code=201)
+async def create_offer(
+    spot_id: UUID, command: CreateOffer, caller: OffererDep, service: Service
+) -> OfferView:
+    return await service.create_offer(caller, spot_id, command)
+
+
+@router.get("/makegood-offers")
+async def list_offers(
+    conn: Conn,
+    queries: Queries,
+    status: Literal["offered", "accepted", "rejected", "expired"] = "offered",
+    cursor: str | None = None,
+    limit: Limit = 50,
+) -> Page[OfferView]:
+    found = await queries.list_offers(
+        conn, status=status, after=_after(cursor), limit=limit + 1
+    )
+    return _page(found, limit)
+
+
+@router.get("/makegood-offers/{offer_id}")
+async def get_offer(offer_id: UUID, service: Service) -> OfferView:
+    return await service.get_offer(offer_id)
+
+
+@router.post("/makegood-offers/{offer_id}/accept")
+async def accept_offer(
+    offer_id: UUID, caller: BookerDep, service: Service
+) -> OfferView:
+    return await service.accept_offer(caller, offer_id)
+
+
+@router.post("/makegood-offers/{offer_id}/reject")
+async def reject_offer(
+    offer_id: UUID, caller: BookerDep, service: Service
+) -> OfferView:
+    return await service.reject_offer(caller, offer_id)

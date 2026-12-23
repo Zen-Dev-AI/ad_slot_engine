@@ -14,7 +14,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from ad_sales.booking.adapters import locks
-from ad_sales.booking.domain.entities import Break, Hold, Line, NewSpot, Spot
+from ad_sales.booking.domain.entities import (
+    Break,
+    Hold,
+    Line,
+    NewSpot,
+    Offer,
+    Spot,
+)
 from ad_sales.booking.domain.errors import BookingError, Code
 from ad_sales.booking.public import (
     AvailsQuery,
@@ -30,6 +37,7 @@ from ad_sales.platform.config import Settings
 from ad_sales.platform.db import transaction
 
 HOLD_COLUMNS = "id, order_line_id, purpose, status, expires_at"
+OFFER_COLUMNS = "id, preempted_spot_id, hold_id, status"
 
 
 class PgStore:
@@ -62,8 +70,11 @@ class PgStore:
     async def lock_hold(self, hold_id: UUID) -> Hold | None:
         return await self._one(Hold, locks.HOLD, id=hold_id)
 
-    async def lock_spot(self, spot_id: UUID) -> Spot | None:
-        return await self._one(Spot, locks.SPOT, id=spot_id)
+    async def lock_spots(self, spot_ids: Sequence[UUID]) -> list[Spot]:
+        return await self._all(Spot, locks.SPOTS, ids=list(spot_ids))
+
+    async def lock_live_spots(self, break_ids: Sequence[UUID]) -> list[Spot]:
+        return await self._all(Spot, locks.LIVE_SPOTS, break_ids=list(break_ids))
 
     async def lock_breaks_with_expired_holds(self, limit: int) -> list[UUID]:
         rows = await self.conn.scalars(
@@ -242,6 +253,93 @@ class PgStore:
         """)
         return await self.conn.scalar(sql, params) or 0
 
+    async def replace_spots(
+        self,
+        line: Line,
+        new: Sequence[NewSpot],
+        victims: Sequence[UUID],
+        now: datetime,
+    ) -> None:
+        # The victims point to the new spots, so those must exist first, and for
+        # a moment two competitors share a break. Hence the deferred constraint.
+        await self.conn.execute(
+            text("SET CONSTRAINTS booking.spots_separation DEFERRED")
+        )
+        await self.insert_spots(line, new, None)
+        await self.conn.execute(
+            text("""
+                UPDATE booking.spots v
+                SET status = 'preempted', preempted_at = :now,
+                    preempted_by_spot_id = b.id,
+                    preempted_by_class_rank = b.class_rank,
+                    preempted_by_rate_cents = b.rate_cents
+                FROM booking.spots b
+                WHERE v.id = ANY(CAST(:victims AS uuid[])) AND b.id = ANY(:new)
+                  AND b.break_id = v.break_id
+            """),
+            {"now": now, "victims": list(victims), "new": [s.id for s in new]},
+        )
+        try:  # checked here, not at COMMIT, where nobody could answer for it
+            await self.conn.execute(
+                text("SET CONSTRAINTS booking.spots_separation IMMEDIATE")
+            )
+        except IntegrityError as exc:
+            raise _refusal(exc) from exc
+
+    # --- makegood offers -----------------------------------------------------
+
+    async def get_offer(self, offer_id: UUID) -> Offer | None:
+        sql = text(
+            f"SELECT {OFFER_COLUMNS} FROM booking.makegood_offers WHERE id = :id"
+        )
+        return await self._one(Offer, sql, id=offer_id)
+
+    async def has_open_offer(self, spot_id: UUID) -> bool:
+        sql = text("""
+            SELECT EXISTS (SELECT FROM booking.makegood_offers
+                           WHERE preempted_spot_id = :id AND status = 'offered')
+        """)
+        return bool(await self.conn.scalar(sql, {"id": spot_id}))
+
+    async def insert_offer(self, offer: Offer) -> None:
+        sql = text(f"""
+            INSERT INTO booking.makegood_offers ({OFFER_COLUMNS})
+            VALUES (:id, :spot_id, :hold_id, :status)
+        """)
+        params = {
+            "id": offer.id,
+            "spot_id": offer.preempted_spot_id,
+            "hold_id": offer.hold_id,
+            "status": offer.status,
+        }
+        try:
+            await self.conn.execute(sql, params)
+        except IntegrityError as exc:
+            raise _refusal(exc) from exc
+
+    async def close_offer(self, offer_id: UUID, status: str) -> None:
+        # Its hold is locked and was active, so the offer is still open.
+        sql = text("""
+            UPDATE booking.makegood_offers SET status = :status
+            WHERE id = :id AND status = 'offered'
+        """)
+        await self.conn.execute(sql, {"id": offer_id, "status": status})
+
+    async def expire_offers(self, hold_ids: Sequence[UUID]) -> list[Offer]:
+        sql = text(f"""
+            UPDATE booking.makegood_offers SET status = 'expired'
+            WHERE hold_id = ANY(:ids) AND status = 'offered'
+            RETURNING {OFFER_COLUMNS}
+        """)
+        return await self._all(Offer, sql, ids=list(hold_ids))
+
+    async def mark_made_good(self, spot_id: UUID) -> None:
+        sql = text("""
+            UPDATE booking.spots SET status = 'made_good'
+            WHERE id = :id AND status = 'preempted'
+        """)
+        await self.conn.execute(sql, {"id": spot_id})
+
     # --- reads ---------------------------------------------------------------
 
     async def get_hold(self, hold_id: UUID) -> Hold | None:
@@ -251,6 +349,13 @@ class PgStore:
     async def get_spot(self, spot_id: UUID) -> Spot | None:
         sql = text(f"SELECT {locks.SPOT_COLUMNS} FROM booking.spots WHERE id = :id")
         return await self._one(Spot, sql, id=spot_id)
+
+    async def get_spots(self, spot_ids: Sequence[UUID]) -> list[Spot]:
+        sql = text(f"""
+            SELECT {locks.SPOT_COLUMNS} FROM booking.spots
+            WHERE id = ANY(:ids) ORDER BY airs_at, id
+        """)
+        return await self._all(Spot, sql, ids=list(spot_ids))
 
     async def spots_of_hold(self, hold_id: UUID) -> list[Spot]:
         sql = text(f"""
@@ -389,6 +494,8 @@ def _refusal(exc: IntegrityError) -> Exception:
         return BookingError(
             Code.POSITION_TAKEN, "the first or last position is already taken"
         )
+    if constraint == "makegood_offers_open":
+        return BookingError(Code.OFFER_EXISTS, "the spot already has an open offer")
     if getattr(exc.orig, "sqlstate", None) == "23503":
         return BookingError(
             Code.NOT_FOUND, "a referenced row doesn't exist", constraint=constraint

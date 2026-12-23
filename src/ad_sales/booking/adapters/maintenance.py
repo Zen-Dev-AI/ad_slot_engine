@@ -33,7 +33,12 @@ GAUGES = text("""
                 clock_timestamp() - min(hold_expires_at)), 0)::float8
             FROM booking.spots
             WHERE status = 'held' AND hold_expires_at <= clock_timestamp())
-        AS hold_expiry_lag
+        AS hold_expiry_lag,
+           (SELECT count(*) FROM booking.spots s
+            WHERE s.status = 'preempted' AND NOT EXISTS (
+                SELECT FROM booking.makegood_offers o
+                WHERE o.preempted_spot_id = s.id AND o.status <> 'expired'))
+        AS makegood_backlog
 """)
 
 PURGES = [

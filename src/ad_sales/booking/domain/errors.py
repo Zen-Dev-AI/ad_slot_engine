@@ -14,6 +14,8 @@ class Code(StrEnum):
     SEPARATION_CONFLICT = "separation_conflict"
     POSITION_TAKEN = "position_taken"
     SPOTS_PER_WEEK_EXCEEDED = "spots_per_week_exceeded"
+    PREEMPTION_NOT_POSSIBLE = "preemption_not_possible"
+    OFFER_EXISTS = "offer_exists"
     HOLD_EXPIRED = "hold_expired"
     INVALID_STATE = "invalid_state"
 

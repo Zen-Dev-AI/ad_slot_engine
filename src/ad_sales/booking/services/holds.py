@@ -45,8 +45,10 @@ async def free_expired(store: Store, break_ids: Sequence[UUID], now: datetime) -
     hold_ids = await store.lock_expired_holds(break_ids, now)
     if not hold_ids:
         return 0
-    await store.expire_holds(hold_ids)
-    return await store.expire_spots(hold_ids, break_ids)
+    expired = await store.expire_holds(hold_ids)
+    freed = await store.expire_spots(hold_ids, break_ids)
+    await store.expire_offers([h.id for h in expired if h.purpose == "makegood"])
+    return freed
 
 
 async def sweep(store: Store, limit: int) -> int:
@@ -65,8 +67,7 @@ async def lock_line(store: Store, line_id: UUID) -> Line:
     return line
 
 
-async def check_line_allows(store: Store, line: Line, breaks: Sequence[Break]) -> None:
-    """The line's daypart, flight and weekly limit. ``breaks``: one per spot."""
+def check_inside_line(line: Line, breaks: Sequence[Break]) -> None:
     outside = {
         str(b.id)
         for b in breaks
@@ -79,6 +80,11 @@ async def check_line_allows(store: Store, line: Line, breaks: Sequence[Break]) -
             "the break is outside the line's daypart or flight",
             break_ids=sorted(outside),
         )
+
+
+async def check_line_allows(store: Store, line: Line, breaks: Sequence[Break]) -> None:
+    """The line's daypart, flight and weekly limit. ``breaks``: one per spot."""
+    check_inside_line(line, breaks)
     booked = await store.live_spots_per_week(line.id)
     for week, wanted in Counter(b.broadcast_week for b in breaks).items():
         if (already := booked.get(week, 0)) + wanted > line.spots_per_week:
@@ -144,11 +150,12 @@ async def hold_spots(
 
 
 async def confirm_hold(store: Store, hold_id: UUID) -> HoldView:
-    hold = await store.lock_hold(hold_id)
-    check_active(hold)
+    check_active(await store.lock_hold(hold_id), purpose="sale")
+    # In id order: a preemption may be locking the same spots.
+    await store.lock_spots([s.id for s in await store.spots_of_hold(hold_id)])
     # Checked against the database clock, with the hold locked: exact.
     if not await store.confirm_hold(hold_id):
-        raise _expired()
+        raise hold_expired()
     return await read_hold(store, hold_id)
 
 
@@ -157,10 +164,10 @@ async def release_hold(store: Store, hold_id: UUID) -> HoldView:
     # be read before anything is locked.
     spots = await store.spots_of_hold(hold_id)
     await store.lock_breaks(sorted({s.break_id for s in spots}))
-    hold = check_active(await store.lock_hold(hold_id))
+    hold = check_active(await store.lock_hold(hold_id), purpose="sale")
     now, _ = await store.clock()
     if hold.expires_at <= now:
-        raise _expired()
+        raise hold_expired()
     await store.end_hold(hold_id, "released")
     return await read_hold(store, hold_id)
 
@@ -170,8 +177,7 @@ async def cancel_spot(store: Store, spot_id: UUID) -> SpotView:
     if spot is None:
         raise BookingError(Code.NOT_FOUND, "no such spot")
     await store.lock_breaks([spot.break_id])
-    spot = await store.lock_spot(spot_id)
-    assert spot is not None  # spots are never deleted
+    (spot,) = await store.lock_spots([spot_id])
     now, _ = await store.clock()
     if spot.status != "confirmed":
         raise BookingError(
@@ -190,19 +196,23 @@ async def cancel_spot(store: Store, spot_id: UUID) -> SpotView:
     return SpotView.model_validate(cancelled)
 
 
-def check_active(hold: Hold | None) -> Hold:
+def check_active(hold: Hold | None, *, purpose: str) -> Hold:
     if hold is None:
         raise BookingError(Code.NOT_FOUND, "no such hold")
     if hold.status == "expired":
-        raise _expired()
+        raise hold_expired()
     if hold.status != "active":
         raise BookingError(
             Code.INVALID_STATE, f"the hold is already {hold.status}", status=hold.status
         )
+    if hold.purpose != purpose:
+        raise BookingError(
+            Code.INVALID_STATE, "accept or reject the makegood offer, not its hold"
+        )
     return hold
 
 
-def _expired() -> BookingError:
+def hold_expired() -> BookingError:
     return BookingError(Code.HOLD_EXPIRED, "the hold has expired")
 
 

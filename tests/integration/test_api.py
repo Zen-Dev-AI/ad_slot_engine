@@ -1,7 +1,7 @@
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from asgi_lifespan import LifespanManager
@@ -224,3 +224,49 @@ async def test_an_oversized_body_is_refused(client: Client) -> None:
         "/v1/booking/holds", headers=headers, content=chunks()
     )
     assert (response.status_code, response.json()["code"]) == (413, "request_too_large")
+
+
+async def test_from_a_full_break_to_an_accepted_makegood(client: Client) -> None:
+    """Avails, hold, confirm, preempt, offer, reject, offer again, accept."""
+    world = client.world
+    full, other = str(world.new_break(30)), str(world.new_break(30))
+    ours, theirs = world.new_line("Ace"), world.new_line("Law", "law", rate=20_000)
+    hold = (
+        await client.post(
+            "/holds", {"order_line_id": str(ours), "spots": [{"break_id": full}]}
+        )
+    ).json()
+    assert (await client.post(f"/holds/{hold['id']}/confirm")).status_code == 200
+    now = datetime.now(UTC)
+    avails = await client.get(
+        "/avails",
+        daypart_id=world.daypart,
+        class_id=world.classes["IP"],
+        rate_cents=20_000,
+        **{"from": now.isoformat(), "to": (now + timedelta(days=35)).isoformat()},
+    )
+    winnable = {a["break_id"]: a["winnable_seconds"] for a in avails.json()}
+    assert winnable == {full: 30, other: 0}
+
+    preempt = {"order_line_id": str(theirs), "break_ids": [full]}
+    assert (await client.post("/preemptions", preempt, role="agent")).status_code == 403
+    preempted = await client.post("/preemptions", preempt, role="traffic")
+    assert preempted.status_code == 201, preempted.text
+    spot_id = preempted.json()["preempted"][0]["id"]
+    assert spot_id == hold["spots"][0]["id"]
+
+    offers = f"/spots/{spot_id}/makegood-offers"
+    assert (await client.post(offers, {"break_id": other})).status_code == 403
+    for answer, spot_status in (("reject", "preempted"), ("accept", "made_good")):
+        offer = await client.post(offers, {"break_id": other}, role="agent")
+        assert offer.status_code == 201, offer.text
+        path = f"/makegood-offers/{offer.json()['id']}"
+        assert (await client.get("/makegood-offers")).json()["items"] == [offer.json()]
+        answered = await client.post(f"{path}/{answer}")
+        assert answered.json()["status"] == f"{answer}ed"
+        assert (await client.get(path)).json() == answered.json()
+        assert world.statuses("spots", UUID(spot_id)) == [spot_status]
+    history = (await client.get(f"/spots/{spot_id}/history")).json()
+    statuses = [h["to_status"] for h in history]
+    assert statuses == ["held", "confirmed", "preempted", "made_good"]
+    await world.assert_invariants()

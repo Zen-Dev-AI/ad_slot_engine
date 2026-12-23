@@ -1,5 +1,6 @@
 """Reads for the API that no booking decision depends on. No locks."""
 
+from collections import defaultdict
 from typing import Any
 from uuid import UUID
 
@@ -7,7 +8,14 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from ad_sales.booking.adapters.locks import SPOT_COLUMNS
-from ad_sales.booking.public import HistoryEntry, LineView, OrderView, SpotView
+from ad_sales.booking.public import (
+    HistoryEntry,
+    HoldView,
+    LineView,
+    OfferView,
+    OrderView,
+    SpotView,
+)
 
 ORDER_COLUMNS = "id, advertiser_id, product_category_id, agency, estimate_number"
 LINE_COLUMNS = """
@@ -85,6 +93,48 @@ async def list_spots(
         {"line_id": line_id, "after": after, "limit": limit},
     )
     return [SpotView.model_validate(dict(row)) for row in rows.mappings()]
+
+
+async def list_offers(
+    conn: AsyncConnection, *, status: str, after: UUID | None, limit: int
+) -> list[OfferView]:
+    offers = await conn.execute(
+        text("""
+            SELECT o.id, o.preempted_spot_id, o.status, h.id AS hold_id,
+                   h.order_line_id, h.purpose, h.status AS hold_status, h.expires_at
+            FROM booking.makegood_offers o JOIN booking.holds h ON h.id = o.hold_id
+            WHERE o.status = :status AND (CAST(:after AS uuid) IS NULL OR o.id > :after)
+            ORDER BY o.id LIMIT :limit
+        """),
+        {"status": status, "after": after, "limit": limit},
+    )
+    found = offers.all()
+    spots = await conn.execute(
+        text(f"""
+            SELECT {SPOT_COLUMNS} FROM booking.spots
+            WHERE hold_id = ANY(CAST(:ids AS uuid[])) ORDER BY airs_at, id
+        """),
+        {"ids": [o.hold_id for o in found]},
+    )
+    by_hold: dict[UUID, list[SpotView]] = defaultdict(list)
+    for row in spots.mappings():
+        by_hold[row["hold_id"]].append(SpotView.model_validate(dict(row)))
+    return [
+        OfferView(
+            id=o.id,
+            preempted_spot_id=o.preempted_spot_id,
+            status=o.status,
+            hold=HoldView(
+                id=o.hold_id,
+                order_line_id=o.order_line_id,
+                purpose=o.purpose,
+                status=o.hold_status,
+                expires_at=o.expires_at,
+                spots=by_hold[o.hold_id],
+            ),
+        )
+        for o in found
+    ]
 
 
 async def history(conn: AsyncConnection, spot_id: UUID) -> list[HistoryEntry]:

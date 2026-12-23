@@ -37,7 +37,16 @@ SPOT_COLUMNS = """
     class_kind, notice, preempted_by_spot_id
 """
 
-SPOT = text(f"SELECT {SPOT_COLUMNS} FROM booking.spots WHERE id = :id FOR UPDATE")
+SPOTS = text(f"""
+    SELECT {SPOT_COLUMNS} FROM booking.spots
+    WHERE id = ANY(:ids) ORDER BY id FOR UPDATE
+""")
+
+LIVE_SPOTS = text(f"""
+    SELECT {SPOT_COLUMNS} FROM booking.spots
+    WHERE break_id = ANY(:break_ids) AND status IN ('held', 'confirmed')
+    ORDER BY id FOR UPDATE
+""")
 
 # SKIP LOCKED: the sweeper never queues behind a rush, and breaks that are
 # locked don't use up its batch.
