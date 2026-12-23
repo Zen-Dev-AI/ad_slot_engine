@@ -1,0 +1,157 @@
+[project]
+name = "ad-sales"
+version = "0.1.0"
+description = "The booking core of a TV ad sales company: holds, contention, preemption and reliable events."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20",
+    "fastapi>=0.168",
+    "opentelemetry-api>=1.46",
+    "opentelemetry-exporter-otlp-proto-http>=1.46",
+    "opentelemetry-instrumentation-fastapi>=0.67b2",
+    "opentelemetry-instrumentation-logging>=0.67b2",
+    "opentelemetry-instrumentation-sqlalchemy>=0.67b2",
+    "opentelemetry-sdk>=1.46",
+    "psycopg[binary]>=3.3",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "sqlalchemy[asyncio]>=2.1",
+    "structlog>=26.1",
+    "typer>=0.29",
+    "uvicorn>=0.58",
+]
+
+[project.scripts]
+ads = "ad_sales.entrypoints.cli:app"
+
+[dependency-groups]
+dev = [
+    "anyio>=4.16",
+    "asgi-lifespan>=2.1",
+    "coverage[toml]>=7.18",
+    "httpx>=0.29",
+    "import-linter>=2.18",
+    "pre-commit>=4.7",
+    "pytest>=9.2",
+    "ruff>=0.17.8",
+    "testcontainers[postgres]>=4.16",
+    "ty>=1.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+# --- Ruff -------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "SIM", "C4", "RUF", "N", "S", "ASYNC",
+    "DTZ", "PT", "PL", "TRY", "PERF", "FURB", "LOG", "G", "T20", "ERA", "ARG",
+]
+ignore = [
+    "E501",    # the formatter wraps code; long strings stay whole
+    "PLR0913", # too many arguments: services take explicit dependencies
+    "PLR0917", # positional parameters: FastAPI routes declare one per input
+    "PLR2004", # magic values in comparisons: fine for HTTP status codes
+    "S101",    # assert: used in tests and for invariants
+    "TRY003",  # long messages in exceptions: errors carry context
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "ARG"]
+
+# --- ty ---------------------------------------------------------------------
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+include = ["src", "tests", "migrations"]
+
+# --- import-linter: the module boundaries (design section 13) ---------------
+
+[tool.importlinter]
+root_package = "ad_sales"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Modules: entrypoints -> intake -> booking -> platform"
+type = "layers"
+layers = [
+    "ad_sales.entrypoints",
+    "ad_sales.intake",
+    "ad_sales.booking",
+    "ad_sales.platform",
+]
+
+[[tool.importlinter.contracts]]
+name = "Layers inside booking"
+type = "layers"
+containers = ["ad_sales.booking"]
+layers = [
+    "wiring",
+    "api | loops | consumers | adapters",
+    "services",
+    "domain",
+    "public",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "intake uses only booking.public"
+type = "forbidden"
+source_modules = ["ad_sales.intake"]
+forbidden_modules = [
+    "ad_sales.booking.wiring",
+    "ad_sales.booking.api",
+    "ad_sales.booking.loops",
+    "ad_sales.booking.consumers",
+    "ad_sales.booking.adapters",
+    "ad_sales.booking.services",
+    "ad_sales.booking.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "domain and public are framework-free"
+type = "forbidden"
+source_modules = ["ad_sales.booking.domain", "ad_sales.booking.public"]
+forbidden_modules = [
+    "ad_sales.platform",
+    "alembic",
+    "fastapi",
+    "psycopg",
+    "sqlalchemy",
+    "starlette",
+]
+
+# --- pytest -----------------------------------------------------------------
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+markers = ["integration: needs Docker (Postgres via testcontainers)"]
+filterwarnings = ["error"]
+
+# --- coverage ---------------------------------------------------------------
+
+[tool.coverage.run]
+branch = true
+source = ["ad_sales"]
+# Checked end to end against the Compose stack instead.
+omit = ["*/entrypoints/cli.py", "*/platform/telemetry.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 85
+exclude_also = ["if TYPE_CHECKING:"]

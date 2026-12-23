@@ -34,7 +34,7 @@ pinned at bootstrap after checking current docs.
   up`) to check it works on Linux, and later for load tests and drills.
 - **Built:** the uv project (package `ad_sales`, empty modules so the import contracts bind), Ruff,
   ty, import-linter, pre-commit (Ruff, gitleaks), `.gitattributes` (LF), the `justfile`, `Settings`
-  with its validators, JSON logs, `/healthz` and `/readyz`, Alembic creating schema `booking`, and
+  with the connection-budget and timeout validators (the others come with their settings), JSON logs, `/healthz` and `/readyz`, Alembic creating schema `booking`, and
   Compose with Postgres and otel-lgtm, on ports the other projects don't use. One event-loop
   factory for the API, worker and tests, because psycopg's async mode doesn't work with Windows'
   default loop. A multi-stage, non-root Dockerfile, and the API, worker (idle until phase 2) and
@@ -139,4 +139,5 @@ pinned at bootstrap after checking current docs.
 | Phase | Status |
 | --- | --- |
 | 0. Design | Done: revision 3 approved 2026-12-23 |
-| 1–6 | Not started |
+| 1. Bootstrap | Built, in review on `phase-1-bootstrap`; not yet run in GitHub Actions |
+| 2–6 | Not started |

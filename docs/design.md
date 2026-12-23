@@ -587,10 +587,11 @@ Import-linter contracts, in `pyproject.toml` from phase 1:
   or tables. `booking` never imports `intake`, and `platform` imports neither.
 - **`domain` and `public` are framework-free:** no FastAPI, SQLAlchemy or `platform`.
 
-**Config:** one `Settings` (prefix `ADS_`) that refuses to start when related values disagree:
+**Config:** one `Settings` (prefix `ADS_`) that refuses to start when related values disagree. The
+first two checks exist from phase 1; the others arrive with their settings, in phases 2 and 4:
 
 - the connection budget in section 3 (process counts are settings too);
-- `lock_timeout < statement_timeout <` request timeout;
+- `lock_timeout < statement_timeout <` request timeout (2 s, 5 s, 15 s);
 - sweeper interval ≤ minimum hold TTL / 4;
 - the consumer's time limit `<` the queue's visibility timeout; inbox retention ≥ queue retention.
 
