@@ -582,7 +582,8 @@ and every worker process reports them, so a hung one is noticed.
 | `worker_loop_last_success_age_seconds{loop}` | 2 | > 60 s + 3 × interval |
 | `makegood_backlog` | 3 | — |
 | `outbox_lag_seconds`, `dlq_depth` | 4 | > 30 s; > 0 |
-| `http_server_request_duration_seconds` (from OpenTelemetry) | 5 | any 500 |
+
+One more alert uses OpenTelemetry's own HTTP metric: any `500`.
 
 ## 13. Module boundaries and config
 
