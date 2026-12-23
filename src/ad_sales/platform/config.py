@@ -21,9 +21,13 @@ class Settings(BaseSettings):
     log_json: bool = True
 
     # Postgres. The psycopg driver serves both the async app and sync Alembic.
+    # 127.0.0.1, not localhost: on Windows that tries IPv6 first, and each new
+    # connection waits 2 s for it to fail.
     database_url: SecretStr = SecretStr(
-        "postgresql+psycopg://ads:ads@localhost:5435/ads"
+        "postgresql+psycopg://ads:ads@127.0.0.1:5435/ads"
     )
+    # Processes switch to this role, so its grants apply, not the owner's.
+    db_role: str = Field(default="ads_app", pattern=r"^[a-z_]+$")
     db_connect_timeout_s: int = Field(default=2, ge=2)  # libpq's own minimum
     db_pool_timeout_s: float = Field(default=2.0, gt=0)
 
@@ -43,9 +47,18 @@ class Settings(BaseSettings):
     db_reserved_connections: int = Field(default=3, ge=0)
     db_connection_headroom: int = Field(default=10, ge=0)
 
+    # At most a quarter of the shortest hold (60 s), so expired seconds don't
+    # stay blocked for long compared to the hold itself.
+    hold_sweeper_interval_s: float = Field(default=5.0, gt=0, le=15)
+    invariant_check_interval_s: float = Field(default=60.0, gt=0)
+    purge_interval_s: float = Field(default=3_600.0, gt=0)
+    metrics_interval_s: float = Field(default=10.0, gt=0)
+
+    max_body_bytes: int = Field(default=256 * 1024, gt=0)
+
     # OpenTelemetry, exported over OTLP/HTTP.
     otel_enabled: bool = False
-    otel_endpoint: str = "http://localhost:4328"
+    otel_endpoint: str = "http://127.0.0.1:4328"
 
     @property
     def max_connections_used(self) -> int:

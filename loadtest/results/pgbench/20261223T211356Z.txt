@@ -1,0 +1,372 @@
+pgbench (PostgreSQL) 18.7 (Debian 18.7-1.pgdg13+5)
+2026-12-23T21:12Z
+
+=== row_lock clients=1 synchronous_commit=on round=1
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/row_lock.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 1
+number of threads: 1
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 1127
+number of failed transactions: 0 (0.000%)
+latency average = 2.663 ms
+initial connection time = 1.595 ms
+tps = 375.572023 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.070           0 BEGIN;
+         0.092           0 SELECT capacity_seconds, booked_seconds FROM pgbench_breaks
+         0.096           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+         2.405           0 COMMIT;
+
+=== conditional_update clients=1 synchronous_commit=on round=1
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/conditional_update.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 1
+number of threads: 1
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 1243
+number of failed transactions: 0 (0.000%)
+latency average = 2.414 ms
+initial connection time = 1.747 ms
+tps = 414.267189 (without initial connection time)
+statement latencies in milliseconds and failures:
+         2.413           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+
+=== row_lock clients=32 synchronous_commit=on round=1
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/row_lock.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 32
+number of threads: 4
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 1033
+number of failed transactions: 0 (0.000%)
+latency average = 95.118 ms
+initial connection time = 13.184 ms
+tps = 336.423348 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.136           0 BEGIN;
+        90.757           0 SELECT capacity_seconds, booked_seconds FROM pgbench_breaks
+         0.135           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+         2.819           0 COMMIT;
+
+=== conditional_update clients=32 synchronous_commit=on round=1
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/conditional_update.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 32
+number of threads: 4
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 1096
+number of failed transactions: 0 (0.000%)
+latency average = 89.513 ms
+initial connection time = 14.412 ms
+tps = 357.491285 (without initial connection time)
+statement latencies in milliseconds and failures:
+        88.345           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+
+=== row_lock clients=80 synchronous_commit=on round=1
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/row_lock.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 80
+number of threads: 4
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 881
+number of failed transactions: 0 (0.000%)
+latency average = 290.785 ms
+initial connection time = 53.494 ms
+tps = 275.117510 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.607           0 BEGIN;
+       275.584           0 SELECT capacity_seconds, booked_seconds FROM pgbench_breaks
+         0.168           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+         3.447           0 COMMIT;
+
+=== conditional_update clients=80 synchronous_commit=on round=1
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/conditional_update.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 80
+number of threads: 4
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 964
+number of failed transactions: 0 (0.000%)
+latency average = 263.466 ms
+initial connection time = 54.262 ms
+tps = 303.644235 (without initial connection time)
+statement latencies in milliseconds and failures:
+       254.249           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+
+=== row_lock clients=1 synchronous_commit=off round=1
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/row_lock.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 1
+number of threads: 1
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 10582
+number of failed transactions: 0 (0.000%)
+latency average = 0.284 ms
+initial connection time = 1.608 ms
+tps = 3524.644030 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.060           0 BEGIN;
+         0.076           0 SELECT capacity_seconds, booked_seconds FROM pgbench_breaks
+         0.083           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+         0.065           0 COMMIT;
+
+=== conditional_update clients=1 synchronous_commit=off round=1
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/conditional_update.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 1
+number of threads: 1
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 34287
+number of failed transactions: 0 (0.000%)
+latency average = 0.088 ms
+initial connection time = 1.553 ms
+tps = 11423.847845 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.087           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+
+=== row_lock clients=32 synchronous_commit=off round=1
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/row_lock.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 32
+number of threads: 4
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 13390
+number of failed transactions: 0 (0.000%)
+latency average = 7.163 ms
+initial connection time = 13.674 ms
+tps = 4467.482135 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.077           0 BEGIN;
+         6.772           0 SELECT capacity_seconds, booked_seconds FROM pgbench_breaks
+         0.104           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+         0.193           0 COMMIT;
+
+=== conditional_update clients=32 synchronous_commit=off round=1
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/conditional_update.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 32
+number of threads: 4
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 63388
+number of failed transactions: 0 (0.000%)
+latency average = 1.512 ms
+initial connection time = 13.175 ms
+tps = 21165.597056 (without initial connection time)
+statement latencies in milliseconds and failures:
+         1.508           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+
+=== conditional_update clients=1 synchronous_commit=on round=2
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/conditional_update.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 1
+number of threads: 1
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 1255
+number of failed transactions: 0 (0.000%)
+latency average = 2.390 ms
+initial connection time = 1.425 ms
+tps = 418.333054 (without initial connection time)
+statement latencies in milliseconds and failures:
+         2.390           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+
+=== row_lock clients=1 synchronous_commit=on round=2
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/row_lock.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 1
+number of threads: 1
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 1156
+number of failed transactions: 0 (0.000%)
+latency average = 2.594 ms
+initial connection time = 1.669 ms
+tps = 385.458736 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.068           0 BEGIN;
+         0.088           0 SELECT capacity_seconds, booked_seconds FROM pgbench_breaks
+         0.093           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+         2.345           0 COMMIT;
+
+=== conditional_update clients=32 synchronous_commit=on round=2
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/conditional_update.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 32
+number of threads: 4
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 1101
+number of failed transactions: 0 (0.000%)
+latency average = 89.161 ms
+initial connection time = 13.357 ms
+tps = 358.899518 (without initial connection time)
+statement latencies in milliseconds and failures:
+        88.005           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+
+=== row_lock clients=32 synchronous_commit=on round=2
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/row_lock.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 32
+number of threads: 4
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 1038
+number of failed transactions: 0 (0.000%)
+latency average = 94.704 ms
+initial connection time = 13.073 ms
+tps = 337.894475 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.143           0 BEGIN;
+        90.318           0 SELECT capacity_seconds, booked_seconds FROM pgbench_breaks
+         0.139           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+         2.803           0 COMMIT;
+
+=== conditional_update clients=80 synchronous_commit=on round=2
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/conditional_update.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 80
+number of threads: 4
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 957
+number of failed transactions: 0 (0.000%)
+latency average = 266.255 ms
+initial connection time = 51.238 ms
+tps = 300.463599 (without initial connection time)
+statement latencies in milliseconds and failures:
+       256.897           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+
+=== row_lock clients=80 synchronous_commit=on round=2
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/row_lock.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 80
+number of threads: 4
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 893
+number of failed transactions: 0 (0.000%)
+latency average = 285.444 ms
+initial connection time = 57.384 ms
+tps = 280.265276 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.537           0 BEGIN;
+       270.953           0 SELECT capacity_seconds, booked_seconds FROM pgbench_breaks
+         0.162           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+         3.386           0 COMMIT;
+
+=== conditional_update clients=1 synchronous_commit=off round=2
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/conditional_update.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 1
+number of threads: 1
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 34129
+number of failed transactions: 0 (0.000%)
+latency average = 0.088 ms
+initial connection time = 1.753 ms
+tps = 11375.457423 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.088           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+
+=== row_lock clients=1 synchronous_commit=off round=2
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/row_lock.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 1
+number of threads: 1
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 10665
+number of failed transactions: 0 (0.000%)
+latency average = 0.282 ms
+initial connection time = 1.434 ms
+tps = 3547.511204 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.059           0 BEGIN;
+         0.075           0 SELECT capacity_seconds, booked_seconds FROM pgbench_breaks
+         0.082           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+         0.065           0 COMMIT;
+
+=== conditional_update clients=32 synchronous_commit=off round=2
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/conditional_update.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 32
+number of threads: 4
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 63202
+number of failed transactions: 0 (0.000%)
+latency average = 1.517 ms
+initial connection time = 13.207 ms
+tps = 21094.087668 (without initial connection time)
+statement latencies in milliseconds and failures:
+         1.513           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+
+=== row_lock clients=32 synchronous_commit=off round=2
+pgbench (18.7 (Debian 18.7-1.pgdg13+5))
+transaction type: /tmp/row_lock.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 32
+number of threads: 4
+maximum number of tries: 1
+duration: 3 s
+number of transactions actually processed: 13288
+number of failed transactions: 0 (0.000%)
+latency average = 7.223 ms
+initial connection time = 13.274 ms
+tps = 4430.383334 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.077           0 BEGIN;
+         6.827           0 SELECT capacity_seconds, booked_seconds FROM pgbench_breaks
+         0.105           0 UPDATE pgbench_breaks SET booked_seconds = booked_seconds + 30
+         0.195           0 COMMIT;

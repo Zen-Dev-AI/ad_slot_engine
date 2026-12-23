@@ -6,6 +6,7 @@ collector.
 
 import logging
 import os
+import socket
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -59,7 +60,13 @@ class Telemetry:
 
         base = settings.otel_endpoint.rstrip("/")
         resource = Resource.create(
-            {"service.name": service_name, "deployment.environment.name": settings.env}
+            {
+                "service.name": service_name,
+                # Tells processes apart: without it, the counters of 4 API
+                # processes would overwrite each other in Prometheus.
+                "service.instance.id": f"{socket.gethostname()}:{os.getpid()}",
+                "deployment.environment.name": settings.env,
+            }
         )
 
         tracers = TracerProvider(resource=resource)

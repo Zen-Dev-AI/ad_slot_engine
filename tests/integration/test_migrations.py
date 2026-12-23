@@ -1,31 +1,36 @@
-from pathlib import Path
-
+import psycopg
 import pytest
 from alembic import command
-from alembic.config import Config
 from sqlalchemy import NullPool, create_engine, inspect
 
-ROOT = Path(__file__).resolve().parents[2]
+from tests.integration.conftest import alembic_config
 
 
 @pytest.fixture
-def alembic(postgres_url: str) -> Config:
-    config = Config(ROOT / "alembic.ini")
-    config.attributes["database_url"] = postgres_url
-    return config
+def empty_database(migrated: str) -> str:
+    """Another database on the same server, so the shared one stays migrated."""
+    dsn = migrated.replace("postgresql+psycopg", "postgresql")
+    with psycopg.connect(dsn, autocommit=True) as conn:
+        conn.execute("DROP DATABASE IF EXISTS up_down")
+        conn.execute("CREATE DATABASE up_down")
+    return migrated.rsplit("/", 1)[0] + "/up_down"
 
 
-def schemas(url: str) -> list[str]:
+def tables(url: str) -> set[str]:
     engine = create_engine(url, poolclass=NullPool)
-    return inspect(engine).get_schema_names()
+    if "booking" not in inspect(engine).get_schema_names():
+        return set()
+    return set(inspect(engine).get_table_names(schema="booking"))
 
 
-def test_migrations_go_up_down_and_up_again(alembic: Config, postgres_url: str) -> None:
-    command.upgrade(alembic, "head")
-    assert "booking" in schemas(postgres_url)
+def test_migrations_go_up_down_and_up_again(empty_database: str) -> None:
+    config = alembic_config(empty_database)
+    command.upgrade(config, "head")
+    first = tables(empty_database)
+    assert "spots" in first
 
-    command.downgrade(alembic, "base")
-    assert "booking" not in schemas(postgres_url)
+    command.downgrade(config, "base")
+    assert tables(empty_database) == set()
 
-    command.upgrade(alembic, "head")
-    assert "booking" in schemas(postgres_url)
+    command.upgrade(config, "head")
+    assert tables(empty_database) == first

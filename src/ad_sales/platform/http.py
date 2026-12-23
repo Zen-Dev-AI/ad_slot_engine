@@ -5,6 +5,7 @@ import re
 import time
 import uuid
 from http import HTTPStatus
+from typing import Any
 
 import structlog
 from starlette.responses import JSONResponse
@@ -60,10 +61,11 @@ class RequestContextMiddleware:
             # Only our own limit, and only while an answer can still be sent.
             if started or not limit.expired():
                 raise
-            response = JSONResponse(
-                {"code": "request_timeout", "retryable": True},
+            response = problem(
                 HTTPStatus.SERVICE_UNAVAILABLE,
-                headers={"retry-after": "1"},
+                "request_timeout",
+                "the request took too long",
+                retryable=True,
             )
             await response(scope, receive, send_with_id)
         finally:
@@ -76,3 +78,82 @@ class RequestContextMiddleware:
                     duration_ms=round((time.perf_counter() - start) * 1000, 2),
                 )
             structlog.contextvars.clear_contextvars()
+
+
+class _BodyTooLargeError(Exception):
+    """Raised from ``receive`` to stop the app reading an oversized body."""
+
+
+class BodySizeLimitMiddleware:
+    """Refuse a request body over the limit while it is received.
+
+    Bytes are counted as they arrive, because a chunked upload declares no
+    length. The app may turn our exception into its own answer, so once the
+    limit trips, whatever the app sends is dropped and the 413 sent instead.
+    """
+
+    def __init__(self, app: ASGIApp, *, limit: int) -> None:
+        self.app = app
+        self.limit = limit
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        received = 0
+        tripped = False
+
+        async def counting_receive() -> Message:
+            nonlocal received, tripped
+            if tripped:
+                return {"type": "http.disconnect"}
+            message = await receive()
+            received += len(message.get("body", b""))
+            if received > self.limit:
+                tripped = True
+                raise _BodyTooLargeError
+            return message
+
+        async def guarded_send(message: Message) -> None:
+            if not tripped:
+                await send(message)
+
+        try:
+            await self.app(scope, counting_receive, guarded_send)
+        except Exception:
+            if not tripped:
+                raise
+        if tripped:
+            response = problem(
+                HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                "request_too_large",
+                f"the body is over the limit of {self.limit} bytes",
+                headers={"connection": "close"},  # the rest is left unread
+            )
+            await response(scope, receive, send)
+
+
+def problem(
+    status: int,
+    code: str,
+    detail: str,
+    *,
+    retryable: bool = False,
+    headers: dict[str, str] | None = None,
+    **extra: Any,
+) -> JSONResponse:
+    """An RFC 9457 problem document with a stable ``code``."""
+    return JSONResponse(
+        {
+            **extra,
+            "type": f"/problems/{code}",
+            "title": code.replace("_", " ").capitalize(),
+            "status": status,
+            "detail": detail,
+            "code": code,
+            "retryable": retryable,
+        },
+        status,
+        headers=({"retry-after": "1"} if retryable else {}) | (headers or {}),
+        media_type="application/problem+json",
+    )

@@ -4,8 +4,7 @@ Rules for working in this repo (people and coding agents). The design is
 [docs/design.md](docs/design.md), the phases are [docs/plan.md](docs/plan.md). Anything in
 [docs/later.md](docs/later.md) is out of scope: don't build it unasked.
 
-**Status:** phase 1 (bootstrap). The booking package is empty modules, so the import contracts
-already bind; phase 2 fills them.
+**Status:** see the table at the end of [docs/plan.md](docs/plan.md).
 
 ## Commands
 
@@ -14,7 +13,10 @@ just setup            # uv sync, pre-commit install
 just up               # Postgres (5435) and Grafana (http://localhost:3010) in Docker
 just migrate          # alembic upgrade head
 just dev              # API on http://localhost:8010 with reload
-just worker           # the worker: idle until phase 2
+just worker           # the worker: periodic loops
+just seed             # 5 stations, 52 weeks of breaks, development API keys
+just docs             # regenerate docs/openapi.json; a test fails when it's stale
+just bench            # locking options A-D, then row lock vs conditional update in pgbench
 just test             # unit tests (no Docker)
 just test-all         # unit + integration (testcontainers) + coverage threshold
 just lint             # Ruff format check + lint, ty, import-linter

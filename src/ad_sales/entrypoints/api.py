@@ -6,10 +6,11 @@ from contextlib import asynccontextmanager
 import structlog
 from fastapi import FastAPI
 
+from ad_sales.booking import wiring
 from ad_sales.platform import health
 from ad_sales.platform.config import Settings, get_settings
 from ad_sales.platform.db import create_engine
-from ad_sales.platform.http import RequestContextMiddleware
+from ad_sales.platform.http import BodySizeLimitMiddleware, RequestContextMiddleware
 from ad_sales.platform.logs import configure_logging
 from ad_sales.platform.telemetry import Telemetry
 
@@ -38,6 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         telemetry.instrument_engine(engine)
         app.state.engine = engine
+        wiring.connect_api(app, engine, settings)
         log.info("api_started", env=settings.env)
         try:
             yield
@@ -49,6 +51,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="ad-sales", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
     app.include_router(health.router)
+    wiring.install_api(app)
     telemetry.instrument_app(app)
+    app.add_middleware(BodySizeLimitMiddleware, limit=settings.max_body_bytes)
+    # Added last, so it runs first: every log line has the request ID.
     app.add_middleware(RequestContextMiddleware, timeout_s=settings.request_timeout_s)
     return app

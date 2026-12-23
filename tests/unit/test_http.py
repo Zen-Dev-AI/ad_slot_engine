@@ -54,7 +54,8 @@ async def test_a_request_over_the_limit_gets_a_retryable_503(
 ) -> None:
     response = await client.get("/slow")
     assert response.status_code == 503
-    assert response.json() == {"code": "request_timeout", "retryable": True}
+    assert response.json()["code"] == "request_timeout"
+    assert response.json()["retryable"] is True
     assert response.headers["retry-after"] == "1"
 
 

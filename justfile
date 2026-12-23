@@ -35,13 +35,28 @@ fix:
     uv run ruff check --fix
     uv run ruff format
 
+# Write the generated docs (OpenAPI, event schemas)
+docs:
+    uv run ads docs
+
+# Fill an empty database with development data
+seed:
+    uv run ads seed
+
+# Compare the locking options: full flow (A-D), then the database part alone
+bench:
+    uv run python -m bench.contention
+    uv run python -m bench.pgbench
+
 # Unit tests (no Docker)
 test:
     uv run pytest -m "not integration"
 
 # All tests with coverage (needs Docker)
 test-all:
-    uv run coverage run -m pytest
+    uv run coverage erase
+    uv run coverage run -m pytest -n 3 --dist loadfile
+    uv run coverage combine --quiet
     uv run coverage report
 
 # Formatting, lint, types and module boundaries
