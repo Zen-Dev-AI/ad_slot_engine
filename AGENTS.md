@@ -19,11 +19,12 @@ just test             # unit tests (no Docker)
 just test-all         # unit + integration (testcontainers, Docker needed)
 just check            # everything CI runs: Ruff format check + lint, ty, import-linter,
                       # all tests, coverage threshold (Squawk on migrations from phase 5)
-docker compose --profile app up -d --build   # the whole system, for load tests (phase 5)
+docker compose --profile app up -d --build   # the whole app in Linux containers
 ```
 
-Before finishing a change, `just check` must pass. Development is on native Windows; CI
-runs the same command on Linux, so code must work on both. Create event loops only through the
+Before finishing a change, `just check` must pass. Everyday coding and tests run on
+native Windows; the `app` profile checks the app on Linux whenever needed, and CI runs `just check`
+on Linux, so code must work on both. Create event loops only through the
 shared factory (psycopg's async mode doesn't work with Windows' default loop).
 
 ## Layout
