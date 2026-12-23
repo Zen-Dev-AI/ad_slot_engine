@@ -1,6 +1,6 @@
 # Implementation plan
 
-_Last updated: 2026-12-21. Status: draft for review (revision 2)._
+_Last updated: 2026-12-21. Status: approved 2026-12-21 (revision 2)._
 
 The booking system of a TV ad sales company, built as phase 1 ("booking") of the
 [ad-sales-platform](../../zen_dev_projects_planning/projects/ad-sales-platform/README.md) project.
@@ -245,7 +245,7 @@ write a postmortem in `docs/postmortems/`.
 
 | Phase | Status |
 | --- | --- |
-| 0 | Draft for review, revision 2 (2026-12-21) |
+| 0 | Done: approved 2026-12-21 (revision 2) |
 | 1–11 | Not started |
 | 12–15 (stretch) | Not started |
 

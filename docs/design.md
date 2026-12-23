@@ -1,6 +1,6 @@
 # System design: ad sales platform (booking)
 
-_Phase 0 of the [plan](plan.md). Last updated: 2026-12-21. Status: draft for review (revision 2)._
+_Phase 0 of the [plan](plan.md). Last updated: 2026-12-21. Status: approved 2026-12-21 (revision 2)._
 
 Nothing here is built yet. Every claim is a commitment for the build: when the code disagrees,
 one of them is fixed in the same change ([AGENTS.md](../AGENTS.md)). The load test (phase 8) is
