@@ -1,0 +1,55 @@
+# Every command works in PowerShell and sh, so Windows and CI run the same ones.
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
+
+# List the commands
+default:
+    @just --list
+
+# Install dependencies and the pre-commit hooks
+setup:
+    uv sync
+    uv run pre-commit install
+
+# Start Postgres (5435) and Grafana (http://localhost:3010)
+up:
+    docker compose up -d --wait
+
+# Stop them, keeping the data
+down:
+    docker compose --profile app down
+
+# Run the API on http://localhost:8010 with reload
+dev:
+    uv run ads api --reload
+
+# Run the worker
+worker:
+    uv run ads worker
+
+# Upgrade the database to the newest migration
+migrate:
+    uv run ads migrate
+
+# Format the code and fix what the linter can
+fix:
+    uv run ruff check --fix
+    uv run ruff format
+
+# Unit tests (no Docker)
+test:
+    uv run pytest -m "not integration"
+
+# All tests with coverage (needs Docker)
+test-all:
+    uv run coverage run -m pytest
+    uv run coverage report
+
+# Formatting, lint, types and module boundaries
+lint:
+    uv run ruff format --check
+    uv run ruff check
+    uv run ty check
+    uv run lint-imports
+
+# Everything CI runs
+check: lint test-all

@@ -4,26 +4,29 @@ Rules for working in this repo (people and coding agents). The design is
 [docs/design.md](docs/design.md), the phases are [docs/plan.md](docs/plan.md). Anything in
 [docs/later.md](docs/later.md) is out of scope: don't build it unasked.
 
-**Status:** phase 0 (design). The commands and layout below are the target: phase 1 sets up the
-basics, later phases add the rest. Until then the repo holds only docs.
+**Status:** phase 1 (bootstrap). The booking package is empty modules, so the import contracts
+already bind; phase 2 fills them.
 
 ## Commands
 
 ```sh
 just setup            # uv sync, pre-commit install
-just up               # infra in Compose: Postgres, Grafana (ElasticMQ from phase 4)
-just dev              # API on the host with reload
-just worker           # the worker on the host: periodic loops + the queue consumer
+just up               # Postgres (5435) and Grafana (http://localhost:3010) in Docker
 just migrate          # alembic upgrade head
+just dev              # API on http://localhost:8010 with reload
+just worker           # the worker: idle until phase 2
 just test             # unit tests (no Docker)
-just test-all         # unit + integration (testcontainers, Docker needed)
-just check            # everything CI runs: Ruff format check + lint, ty, import-linter,
-                      # all tests, coverage threshold (Squawk on migrations from phase 5)
-docker compose --profile app up -d --build   # the whole system, for load tests (phase 5)
+just test-all         # unit + integration (testcontainers) + coverage threshold
+just lint             # Ruff format check + lint, ty, import-linter
+just fix              # apply Ruff's fixes and formatting
+just check            # lint + test-all: everything CI runs
+docker compose --profile app up -d --build --wait   # the whole app in Linux containers
 ```
 
-Before finishing a change, `just check` must pass. Develop inside WSL2 (the repo lives in
-`~/code`, never on `/mnt/c`; see the stack notes).
+Before finishing a change, `just check` must pass. Everyday coding and tests run on
+native Windows; the `app` profile checks the app on Linux whenever needed, and CI runs `just check`
+on Linux, so code must work on both. Create event loops only through the
+shared factory (psycopg's async mode doesn't work with Windows' default loop).
 
 ## Layout
 
