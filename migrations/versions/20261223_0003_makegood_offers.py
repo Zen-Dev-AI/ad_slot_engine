@@ -29,15 +29,7 @@ def upgrade() -> None:
         CREATE INDEX makegood_offers_status ON booking.makegood_offers (status, id);
         GRANT SELECT, INSERT, UPDATE (status) ON booking.makegood_offers TO ads_app;
     """)
-    # The table is live by now, so its index is built without blocking writes.
-    with op.get_context().autocommit_block():
-        op.execute("""
-            CREATE INDEX CONCURRENTLY spots_preempted ON booking.spots (airs_at)
-            WHERE status = 'preempted'
-        """)
 
 
 def downgrade() -> None:
-    with op.get_context().autocommit_block():
-        op.execute("DROP INDEX CONCURRENTLY booking.spots_preempted")
     op.execute("DROP TABLE booking.makegood_offers")

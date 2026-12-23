@@ -48,6 +48,14 @@ bench:
     uv run python -m bench.contention
     uv run python -m bench.pgbench
 
+# Load tests: up, hot_break, rush, wide_holds, all, down
+load what:
+    uv run python -m loadtest.run {{what}}
+
+# Break it on purpose: guard, deadlock, storm, migration (needs `just load up`)
+drill name:
+    uv run python -m loadtest.drills {{name}}
+
 # Unit tests (no Docker)
 test:
     uv run pytest -m "not integration"
@@ -59,12 +67,13 @@ test-all:
     uv run coverage combine --quiet
     uv run coverage report
 
-# Formatting, lint, types and module boundaries
+# Formatting, lint, types, module boundaries and safe migrations
 lint:
     uv run ruff format --check
     uv run ruff check
     uv run ty check
     uv run lint-imports
+    uv run python -m migrations.lint
 
 # Everything CI runs
 check: lint test-all

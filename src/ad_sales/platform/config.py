@@ -39,8 +39,10 @@ class Settings(BaseSettings):
 
     # The connection budget: every process that can hold connections.
     api_processes: int = Field(default=4, ge=1)
-    api_pool_size: int = Field(default=8, ge=1)
-    api_max_overflow: int = Field(default=4, ge=0)
+    # No overflow: those connections are closed after each use, so a busy API
+    # would spend its time connecting.
+    api_pool_size: int = Field(default=12, ge=1)
+    api_max_overflow: int = Field(default=0, ge=0)
     worker_processes: int = Field(default=2, ge=1)
     worker_pool_size: int = Field(default=5, ge=1)
     db_max_connections: int = Field(default=100, ge=1)
@@ -73,6 +75,9 @@ class Settings(BaseSettings):
 
     # OpenTelemetry, exported over OTLP/HTTP.
     otel_enabled: bool = False
+    # The share of requests that are traced. A trace has a span per SQL statement,
+    # which costs about a third of the request's CPU time.
+    otel_trace_ratio: float = Field(default=1.0, ge=0, le=1)
     otel_endpoint: str = "http://127.0.0.1:4328"
 
     @property

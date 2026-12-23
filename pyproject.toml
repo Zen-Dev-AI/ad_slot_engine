@@ -24,6 +24,7 @@ dependencies = [
     "typer>=0.29",
     "tzdata>=2026.1", # Windows and slim images have no time zone database
     "uvicorn>=0.58",
+    "uvloop>=0.22 ; sys_platform != 'win32'",
 ]
 
 [project.scripts]
@@ -42,6 +43,7 @@ dev = [
     "pytest>=9.2",
     "pytest-xdist>=3.8",
     "ruff>=0.17.8",
+    "squawk-cli>=2.76",
     "testcontainers[postgres]>=4.16",
     "ty>=1.5",
 ]
@@ -76,6 +78,8 @@ ignore = [
 # The SQL is put together from constants in the code; values are parameters.
 "src/ad_sales/booking/adapters/**" = ["S608"]
 "bench/**" = ["S", "T20"]
+"loadtest/**" = ["S", "T20"]
+"migrations/lint.py" = ["S"]
 
 # --- ty ---------------------------------------------------------------------
 
@@ -83,7 +87,7 @@ ignore = [
 python-version = "3.14"
 
 [tool.ty.src]
-include = ["src", "tests", "migrations", "bench"]
+include = ["src", "tests", "migrations", "bench", "loadtest"]
 
 # --- import-linter: the module boundaries (design section 13) ---------------
 

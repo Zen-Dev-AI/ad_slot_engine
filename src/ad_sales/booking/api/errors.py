@@ -43,6 +43,11 @@ def install(app: FastAPI) -> None:
         status = 503 if exc.retryable else 500
         return problem(status, exc.code, "try again", retryable=exc.retryable)
 
+    @app.exception_handler(Exception)
+    async def bug(_: Request, __: Exception) -> JSONResponse:
+        # Starlette raises it again after this answer, so it's logged in full.
+        return problem(500, "internal_error", "something went wrong on our side")
+
     @app.exception_handler(ApiError)
     async def api_error(_: Request, exc: ApiError) -> JSONResponse:
         return problem(exc.status, exc.code, exc.detail)

@@ -7,9 +7,10 @@ from ad_sales.platform.config import get_settings
 
 # Any fixed number: it names the "someone is migrating" advisory lock.
 MIGRATION_LOCK = 72_062
-# A migration that can't get its table lock fails instead of queueing: while it
-# waited, every booking behind it would wait too.
-LOCK_TIMEOUT = "3s"
+# While a migration waits for its table lock, every booking behind it waits too.
+# So it gives up quickly, well before the bookings' own 2 s, and `ads migrate`
+# tries again (docs/postmortems/migration-lock.md).
+LOCK_TIMEOUT = "500ms"
 
 
 def run() -> None:

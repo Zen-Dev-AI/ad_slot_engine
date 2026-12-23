@@ -4,10 +4,9 @@ from typing import Annotated
 
 import typer
 import uvicorn
-from alembic import command
 from alembic.config import Config
 
-from ad_sales.entrypoints import generated, seeding
+from ad_sales.entrypoints import generated, migrations, seeding
 from ad_sales.entrypoints import worker as worker_process
 from ad_sales.platform.config import get_settings
 from ad_sales.platform.logs import configure_logging
@@ -48,7 +47,7 @@ def migrate() -> None:
     """Upgrade the database to the newest migration (run from the repo root)."""
     settings = get_settings()
     configure_logging(level=settings.log_level, json=settings.log_json)
-    command.upgrade(Config("alembic.ini"), "head")
+    migrations.upgrade(Config("alembic.ini"))
 
 
 @app.command()

@@ -4,7 +4,14 @@ from datetime import date, datetime
 from typing import Annotated, Literal, Protocol, Self
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    model_validator,
+)
 
 MAX_SPOTS = 100
 Position = Literal["any", "first", "last"]
@@ -182,6 +189,9 @@ class AvailView(View):
     winnable_seconds: int = Field(
         description="Seconds the given class and rate could preempt"
     )
+
+
+AVAILS = TypeAdapter(list[AvailView])
 
 
 class Page[T](BaseModel):

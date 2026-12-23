@@ -109,7 +109,7 @@ nothing slow inside the transaction and a `lock_timeout`. The wide-hold load tes
 
 | Role | Processes | Per process | Max |
 | --- | --- | --- | --- |
-| api | 4 | pool 8 + overflow 4 | 48 |
+| api | 4 | pool 12, no overflow | 48 |
 | worker | 2 | pool 5, plus 1 session for loop locks | 12 |
 | migrate | 1 | 1 | 1 |
 | **total** | | | **61 < 100 − 3 reserved − 10 headroom** |

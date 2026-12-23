@@ -6,7 +6,7 @@ from collections.abc import AsyncGenerator, Sequence
 from typing import Annotated, Any, Literal, Protocol
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from ad_sales.booking.api.auth import (
@@ -18,6 +18,7 @@ from ad_sales.booking.api.auth import (
 )
 from ad_sales.booking.api.errors import ApiError
 from ad_sales.booking.public import (
+    AVAILS,
     AvailsQuery,
     AvailView,
     BookingService,
@@ -122,11 +123,11 @@ _reference("/product-categories", "product_categories")
 _reference("/advertisers", "advertisers")
 
 
-@router.get("/avails")
-async def avails(
-    service: Service, query: Annotated[AvailsQuery, Query()]
-) -> list[AvailView]:
-    return await service.avails(query)
+@router.get("/avails", response_model=list[AvailView])
+async def avails(service: Service, query: Annotated[AvailsQuery, Query()]) -> Response:
+    # Written out here: FastAPI would check and convert every row again.
+    found = await service.avails(query)
+    return Response(AVAILS.dump_json(found), media_type="application/json")
 
 
 # --- orders and lines ----------------------------------------------------------

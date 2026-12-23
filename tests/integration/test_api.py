@@ -6,7 +6,9 @@ from uuid import UUID, uuid4
 import pytest
 from asgi_lifespan import LifespanManager
 from httpx import ASGITransport, AsyncClient, Response
+from sqlalchemy import TextClause
 
+from ad_sales.booking.adapters import store
 from ad_sales.entrypoints.api import create_app
 from tests.integration.world import World
 
@@ -39,7 +41,10 @@ async def client(world: World) -> AsyncIterator[Client]:
     app = create_app(world.settings)
     async with (
         LifespanManager(app),
-        AsyncClient(transport=ASGITransport(app), base_url="http://test") as http,
+        AsyncClient(
+            transport=ASGITransport(app, raise_app_exceptions=False),
+            base_url="http://test",
+        ) as http,
     ):
         yield Client(http, world)
 
@@ -269,4 +274,28 @@ async def test_from_a_full_break_to_an_accepted_makegood(client: Client) -> None
     history = (await client.get(f"/spots/{spot_id}/history")).json()
     statuses = [h["to_status"] for h in history]
     assert statuses == ["held", "confirmed", "preempted", "made_good"]
+    await world.assert_invariants()
+
+
+async def test_without_the_guard_the_check_still_stops_an_oversell(
+    client: Client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The regression test of docs/postmortems/guard-removed.md."""
+    real = store.text
+
+    def unguarded(sql: str) -> TextClause:
+        guard = "AND b.booked_seconds + r.need <= b.capacity_seconds"
+        return real(sql.replace(guard, ""))
+
+    monkeypatch.setattr(store, "text", unguarded)
+    world = client.world
+    line, break_id = str(world.new_line()), world.new_break(30)
+    body = {"order_line_id": line, "spots": [{"break_id": str(break_id)}]}
+    assert (await client.post("/holds", body)).status_code == 201
+    refused = await client.post("/holds", body)
+    assert refused.status_code == 500
+    assert refused.headers["content-type"] == "application/problem+json"
+    assert refused.json()["code"] == "internal_error"
+    assert "breaks_capacity" not in refused.text  # no internals in the answer
+    assert world.booked(break_id) == 30
     await world.assert_invariants()

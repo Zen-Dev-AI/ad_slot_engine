@@ -5,11 +5,13 @@ import time
 from collections.abc import AsyncGenerator, Sequence
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from datetime import UTC, date, datetime
+from functools import lru_cache
 from typing import Any
 from uuid import UUID, uuid7
 
 from opentelemetry import trace
-from sqlalchemy import TextClause, text
+from sqlalchemy import TextClause
+from sqlalchemy import text as parse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
@@ -24,6 +26,7 @@ from ad_sales.booking.domain.entities import (
 )
 from ad_sales.booking.domain.errors import BookingError, Code
 from ad_sales.booking.public import (
+    AVAILS,
     AvailsQuery,
     AvailView,
     CloudEvent,
@@ -38,6 +41,10 @@ from ad_sales.booking.services.ports import StoredResponse
 from ad_sales.platform.config import Settings
 from ad_sales.platform.db import transaction
 from ad_sales.platform.tracing import current_traceparent
+
+# Parsing a statement's text costs about as much as sending it. The set of texts
+# is fixed: values are always parameters.
+text = lru_cache(maxsize=256)(parse)
 
 HOLD_COLUMNS = "id, order_line_id, purpose, status, expires_at"
 OFFER_COLUMNS = "id, preempted_spot_id, hold_id, status"
@@ -440,35 +447,44 @@ class PgStore:
               AND b.airs_at < :end
             ORDER BY b.airs_at, b.id
         """)
-        return await self._all(
-            AvailView,
-            sql,
-            daypart_id=query.daypart_id,
-            start=query.start,
-            end=query.end,
-            length=query.length,
-            category_id=query.product_category_id,
-            advertiser_id=query.advertiser_id,
-            class_id=query.class_id,
-            rate_cents=query.rate_cents,
+        params = {
+            "daypart_id": query.daypart_id,
+            "start": query.start,
+            "end": query.end,
+            "length": query.length,
+            "category_id": query.product_category_id,
+            "advertiser_id": query.advertiser_id,
+            "class_id": query.class_id,
+            "rate_cents": query.rate_cents,
+        }
+        rows = await self.conn.execute(sql, params)
+        # All at once: hundreds of rows, on the most frequent request.
+        names = tuple(rows.keys())
+        return AVAILS.validate_python(
+            [dict(zip(names, row, strict=True)) for row in rows]
         )
 
     async def makegood_candidates(self, spot_id: UUID, limit: int) -> list[UUID]:
         # The buyer needs time to answer, so not the next few hours.
         sql = text("""
-            SELECT b.id
+            SELECT found.id
             FROM booking.spots s
             JOIN booking.order_lines l ON l.id = s.order_line_id
-            JOIN booking.breaks b ON b.daypart_id = l.daypart_id
-                AND l.flight @> b.broadcast_date
-            WHERE s.id = :spot_id AND b.airs_at > now() + interval '24 hours'
-              AND b.booked_seconds + s.length_seconds <= b.capacity_seconds
-              AND NOT EXISTS (
-                SELECT FROM booking.spots x
-                WHERE x.break_id = b.id AND x.status IN ('held', 'confirmed')
-                  AND x.product_category_id = s.product_category_id
-                  AND x.advertiser_id <> s.advertiser_id)
-            ORDER BY b.airs_at, b.id LIMIT :limit
+            -- LATERAL: walks the daypart's breaks in order and stops at the
+            -- limit. A plain join reads and sorts all of them first.
+            CROSS JOIN LATERAL (
+                SELECT b.id, b.airs_at FROM booking.breaks b
+                WHERE b.daypart_id = l.daypart_id AND l.flight @> b.broadcast_date
+                  AND b.airs_at > now() + interval '24 hours'
+                  AND b.booked_seconds + s.length_seconds <= b.capacity_seconds
+                  AND NOT EXISTS (
+                    SELECT FROM booking.spots x
+                    WHERE x.break_id = b.id AND x.status IN ('held', 'confirmed')
+                      AND x.product_category_id = s.product_category_id
+                      AND x.advertiser_id <> s.advertiser_id)
+                ORDER BY b.airs_at, b.id LIMIT :limit) found
+            WHERE s.id = :spot_id
+            ORDER BY found.airs_at, found.id
         """)
         rows = await self.conn.scalars(sql, {"spot_id": spot_id, "limit": limit})
         return list(rows)

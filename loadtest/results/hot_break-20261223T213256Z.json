@@ -1,0 +1,69 @@
+{
+  "scenario": "hot_break",
+  "started": "2026-12-23T21:32:56+00:00",
+  "k6": {
+    "outcomes{op:hold,outcome:lock_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration{name:hold}": {
+      "med": 241.97895,
+      "p(95)": 423.488635,
+      "p(99)": 498.10390599999994,
+      "max": 529.5124,
+      "count": 1000,
+      "min": 14.0538
+    },
+    "outcomes{op:hold,outcome:ok}": {
+      "count": 40,
+      "rate": 1.3597933804836702
+    },
+    "http_req_failed": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 1000
+    },
+    "http_req_duration{expected_response:true}": {
+      "max": 529.5124,
+      "count": 1000,
+      "min": 14.0538,
+      "med": 241.97895,
+      "p(95)": 423.488635,
+      "p(99)": 498.10390599999994
+    },
+    "outcomes": {
+      "count": 1000,
+      "rate": 33.99483451209176
+    },
+    "http_req_duration": {
+      "min": 14.0538,
+      "med": 241.97895,
+      "p(95)": 423.488635,
+      "p(99)": 498.10390599999994,
+      "max": 529.5124,
+      "count": 1000
+    },
+    "outcomes{op:hold,outcome:break_full}": {
+      "rate": 32.635041131608084,
+      "count": 960
+    }
+  },
+  "events": {
+    "events": 40,
+    "p50_s": 0.104,
+    "p99_s": 0.205,
+    "max_s": 0.206
+  },
+  "invariants": {
+    "breaks over capacity": 0,
+    "counter differs from the spots": 0,
+    "competitors in one break": 0,
+    "illegal preemptions": 0,
+    "spots that disagree with their hold": 0,
+    "lines over their weekly spots": 0,
+    "spots with two accepted makegoods": 0,
+    "preemptions without exactly one event": 0,
+    "events still unpublished": 0,
+    "preemptions the planner never handled": 0
+  }
+}

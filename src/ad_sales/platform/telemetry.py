@@ -57,6 +57,10 @@ class Telemetry:
         from opentelemetry.sdk.resources import Resource  # noqa: PLC0415
         from opentelemetry.sdk.trace import TracerProvider  # noqa: PLC0415
         from opentelemetry.sdk.trace.export import BatchSpanProcessor  # noqa: PLC0415
+        from opentelemetry.sdk.trace.sampling import (  # noqa: PLC0415
+            ParentBased,
+            TraceIdRatioBased,
+        )
 
         base = settings.otel_endpoint.rstrip("/")
         resource = Resource.create(
@@ -69,7 +73,9 @@ class Telemetry:
             }
         )
 
-        tracers = TracerProvider(resource=resource)
+        # The first process decides; the others follow its choice in traceparent.
+        sampler = ParentBased(TraceIdRatioBased(settings.otel_trace_ratio))
+        tracers = TracerProvider(resource=resource, sampler=sampler)
         tracers.add_span_processor(
             BatchSpanProcessor(OTLPSpanExporter(endpoint=f"{base}/v1/traces"))
         )

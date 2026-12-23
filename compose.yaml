@@ -31,6 +31,7 @@ services:
     command: ["postgres", "-c", "max_connections=${ADS_DB_MAX_CONNECTIONS:-100}"]
     ports: ["127.0.0.1:5435:5432"]
     volumes: [postgres:/var/lib/postgresql]
+    deploy: { resources: { limits: { cpus: "4", memory: 2g } } }
     healthcheck:
       # Over TCP: the first start also runs a temporary, socket-only server.
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ads -d ads"]
@@ -54,6 +55,10 @@ services:
     # Grafana, Loki, Tempo, Prometheus and an OpenTelemetry collector in one.
     image: grafana/otel-lgtm:0.44.0
     ports: ["127.0.0.1:3010:3000", "127.0.0.1:4328:4318"]
+    volumes:
+      - ./docker/grafana/dashboard.json:/otel-lgtm/ads-dashboard.json:ro
+      - ./docker/grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/ads.yaml:ro
+      - ./docker/grafana/alerts.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/ads.yaml:ro
     healthcheck:
       test: ["CMD", "/otel-lgtm/docker/healthcheck.sh"]
       interval: 3s
@@ -71,6 +76,10 @@ services:
     <<: *app
     command: ["api", "--host", "0.0.0.0"]
     environment: *app-env
+    # Fixed limits, so load-test results can be compared. One CPU per process.
+    deploy:
+      resources:
+        limits: { cpus: "${ADS_API_PROCESSES:-4}", memory: 1536m }
     ports: ["127.0.0.1:8010:8010"]
     depends_on: &after-migrate
       migrate: { condition: service_completed_successfully }
@@ -87,6 +96,7 @@ services:
     environment: *app-env
     deploy:
       replicas: ${ADS_WORKER_PROCESSES:-2}
+      resources: { limits: { cpus: "1", memory: 512m } }
     depends_on: # not on the queue: without it, events just wait in the outbox
       <<: *after-migrate
 
