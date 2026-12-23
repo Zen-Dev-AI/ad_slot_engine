@@ -1,16 +1,22 @@
 """A throwaway Postgres on a random port, never the Compose one."""
 
 import asyncio
+import contextlib
+import json
 from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
+from uuid import uuid4
 
+import httpx
 import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
 from testcontainers.community.postgres import PostgresContainer
+from testcontainers.core.container import DockerContainer
 
 from ad_sales.platform.config import Settings
+from ad_sales.platform.queue import sqs_client
 from tests.integration.world import World
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,8 +47,53 @@ def migrated(postgres_url: str) -> str:
 def settings(migrated: str) -> Settings:
     return Settings.model_validate(
         # A slow CI machine may queue 100 requests for longer than 2 s.
-        {"env": "test", "database_url": migrated, "db_pool_timeout_s": 10}
+        {
+            "env": "test",
+            "database_url": migrated,
+            "db_pool_timeout_s": 10,
+            # Nothing listens here. Never the Compose queue: tests would eat its messages.
+            "queue_endpoint_url": "http://127.0.0.1:9",
+        }
     )
+
+
+@pytest.fixture(scope="session")
+def elasticmq_url() -> Iterator[str]:
+    container = DockerContainer("softwaremill/elasticmq-native:1.7.1")
+    with container.with_exposed_ports(9324) as running:
+        url = (
+            f"http://{running.get_container_host_ip()}:{running.get_exposed_port(9324)}"
+        )
+        yield url.replace("localhost", "127.0.0.1")
+
+
+@pytest.fixture
+async def queue_settings(settings: Settings, elasticmq_url: str) -> Settings:
+    """Settings with a new queue, and a dead-letter queue after 2 receives."""
+    name = f"test-{uuid4().hex}"
+    updated = settings.model_copy(
+        update={
+            "queue_endpoint_url": elasticmq_url,
+            "queue_name": name,
+            "queue_wait_s": 1,
+        }
+    )
+    for _ in range(100):
+        with contextlib.suppress(OSError, httpx.HTTPError):
+            async with httpx.AsyncClient() as http:
+                if (await http.get(f"{elasticmq_url}/health")).is_success:
+                    break
+        await asyncio.sleep(0.1)
+    async with sqs_client(updated) as client:
+        await client.create_queue(QueueName=f"{name}-dlq")
+        policy = {
+            "deadLetterTargetArn": f"arn:aws:sqs:elasticmq:000000000000:{name}-dlq",
+            "maxReceiveCount": 2,
+        }
+        await client.create_queue(
+            QueueName=name, Attributes={"RedrivePolicy": json.dumps(policy)}
+        )
+    return updated
 
 
 @pytest.fixture

@@ -8,6 +8,7 @@ from uuid import UUID, uuid7
 from ad_sales.booking.domain.entities import Break, Hold, Line, NewSpot
 from ad_sales.booking.domain.errors import BookingError, Code
 from ad_sales.booking.public import HoldView, PlaceHold, SpotRequest, SpotView
+from ad_sales.booking.services import events
 from ad_sales.booking.services.ports import Store
 
 
@@ -47,7 +48,15 @@ async def free_expired(store: Store, break_ids: Sequence[UUID], now: datetime) -
         return 0
     expired = await store.expire_holds(hold_ids)
     freed = await store.expire_spots(hold_ids, break_ids)
-    await store.expire_offers([h.id for h in expired if h.purpose == "makegood"])
+    offers = await store.expire_offers(
+        [h.id for h in expired if h.purpose == "makegood"]
+    )
+    # Only for the holds this call expired, so once per hold: a hold over
+    # several breaks may be freed in several calls.
+    await store.emit(
+        *(events.hold_ended(h, "expired") for h in expired),
+        *(events.offer_changed(o, "expired") for o in offers),
+    )
     return freed
 
 
@@ -146,7 +155,9 @@ async def hold_spots(
         for s in spots
     ]
     await store.insert_spots(line, new, hold)
-    return await hold_view(store, hold)
+    view = await hold_view(store, hold)
+    await store.emit(events.hold_placed(view))
+    return view
 
 
 async def confirm_hold(store: Store, hold_id: UUID) -> HoldView:
@@ -156,7 +167,9 @@ async def confirm_hold(store: Store, hold_id: UUID) -> HoldView:
     # Checked against the database clock, with the hold locked: exact.
     if not await store.confirm_hold(hold_id):
         raise hold_expired()
-    return await read_hold(store, hold_id)
+    view = await read_hold(store, hold_id)
+    await store.emit(events.spots_confirmed(view.spots))
+    return view
 
 
 async def release_hold(store: Store, hold_id: UUID) -> HoldView:
@@ -169,6 +182,7 @@ async def release_hold(store: Store, hold_id: UUID) -> HoldView:
     if hold.expires_at <= now:
         raise hold_expired()
     await store.end_hold(hold_id, "released")
+    await store.emit(events.hold_ended(hold, "released"))
     return await read_hold(store, hold_id)
 
 
@@ -192,6 +206,7 @@ async def cancel_spot(store: Store, spot_id: UUID) -> SpotView:
             break_ids=[str(spot.break_id)],
         )
     await store.cancel_spot(spot)
+    await store.emit(events.spot_cancelled(spot))
     cancelled = await store.get_spot(spot_id)
     return SpotView.model_validate(cancelled)
 

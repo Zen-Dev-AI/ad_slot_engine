@@ -1,0 +1,87 @@
+{
+  "$defs": {
+    "OfferChanged": {
+      "properties": {
+        "offer_id": {
+          "format": "uuid",
+          "title": "Offer Id",
+          "type": "string"
+        },
+        "preempted_spot_id": {
+          "format": "uuid",
+          "title": "Preempted Spot Id",
+          "type": "string"
+        },
+        "hold_id": {
+          "format": "uuid",
+          "title": "Hold Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "offer_id",
+        "preempted_spot_id",
+        "hold_id"
+      ],
+      "title": "OfferChanged",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "specversion": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Specversion",
+      "type": "string"
+    },
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "source": {
+      "default": "ad-sales/booking",
+      "title": "Source",
+      "type": "string"
+    },
+    "type": {
+      "title": "Type",
+      "type": "string",
+      "const": "booking.makegood.accepted.v1"
+    },
+    "time": {
+      "format": "date-time",
+      "title": "Time",
+      "type": "string"
+    },
+    "datacontenttype": {
+      "const": "application/json",
+      "default": "application/json",
+      "title": "Datacontenttype",
+      "type": "string"
+    },
+    "traceparent": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Traceparent"
+    },
+    "data": {
+      "$ref": "#/$defs/OfferChanged"
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "time",
+    "data"
+  ],
+  "title": "booking.makegood.accepted.v1",
+  "type": "object"
+}

@@ -3,6 +3,8 @@
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from ad_sales.platform.config import Settings
+
 PURGE_BATCH = 5_000
 
 # Breaks that aired more than a day ago can't change any more.
@@ -38,7 +40,11 @@ GAUGES = text("""
             WHERE s.status = 'preempted' AND NOT EXISTS (
                 SELECT FROM booking.makegood_offers o
                 WHERE o.preempted_spot_id = s.id AND o.status <> 'expired'))
-        AS makegood_backlog
+        AS makegood_backlog,
+           (SELECT coalesce(extract(epoch FROM
+                clock_timestamp() - min(created_at)), 0)::float8
+            FROM booking.outbox WHERE published_at IS NULL)
+        AS outbox_lag
 """)
 
 PURGES = [
@@ -46,6 +52,18 @@ PURGES = [
         DELETE FROM booking.idempotency_keys WHERE (client_id, key) IN (
             SELECT client_id, key FROM booking.idempotency_keys
             WHERE expires_at <= now() ORDER BY expires_at LIMIT :batch)
+    """),
+    text("""
+        DELETE FROM booking.outbox WHERE id IN (
+            SELECT id FROM booking.outbox
+            WHERE published_at < now() - make_interval(days => :outbox_days)
+            ORDER BY published_at LIMIT :batch)
+    """),
+    text("""
+        DELETE FROM booking.inbox WHERE (consumer, message_id) IN (
+            SELECT consumer, message_id FROM booking.inbox
+            WHERE received_at < now() - make_interval(days => :inbox_days)
+            ORDER BY received_at LIMIT :batch)
     """),
 ]
 
@@ -58,13 +76,26 @@ LOOP_AGES = text("""
 class PgMaintenance:
     """Implements ``MaintenanceQueries``."""
 
+    def __init__(self, settings: Settings) -> None:
+        self.params = {
+            "batch": PURGE_BATCH,
+            "outbox_days": settings.outbox_retention_days,
+            "inbox_days": settings.inbox_retention_days,
+        }
+
     async def check_invariants(self, conn: AsyncConnection) -> dict[str, int]:
         row = (await conn.execute(INVARIANTS)).mappings().one()
         return dict(row)
 
     async def purge(self, conn: AsyncConnection) -> bool:
+        # Each statement binds only the parameters it names.
         deleted = [
-            (await conn.execute(sql, {"batch": PURGE_BATCH})).rowcount for sql in PURGES
+            (
+                await conn.execute(
+                    sql, {name: self.params[name] for name in sql.compile().params}
+                )
+            ).rowcount
+            for sql in PURGES
         ]
         return max(deleted) == PURGE_BATCH
 

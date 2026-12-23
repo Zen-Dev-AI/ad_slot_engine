@@ -23,6 +23,7 @@ async def test_expired_holds_are_swept_until_the_worker_is_stopped(
     environment = {
         **os.environ,
         "ADS_DATABASE_URL": settings.database_url.get_secret_value(),
+        "ADS_QUEUE_ENDPOINT_URL": str(settings.queue_endpoint_url),
         "PYTHONUNBUFFERED": "1",
     }
     process = subprocess.Popen(  # noqa: ASYNC220

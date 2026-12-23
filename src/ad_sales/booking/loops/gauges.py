@@ -15,6 +15,7 @@ from ad_sales.booking.services.ports import MaintenanceQueries
 from ad_sales.platform.config import Settings
 from ad_sales.platform.db import transaction
 from ad_sales.platform.loops import wait
+from ad_sales.platform.queue import Queue
 
 log = structlog.stdlib.get_logger(__name__)
 
@@ -36,10 +37,15 @@ async def collect_until(
     engine: AsyncEngine,
     settings: Settings,
     queries: MaintenanceQueries,
+    queue: Queue,
 ) -> None:
     while not stop.is_set():
         try:
             await collect(engine, settings, queries)
         except Exception:
             log.exception("gauges_failed")
+        try:
+            metrics.dlq_depth.set(await queue.dlq_depth())
+        except Exception as exc:
+            log.warning("dlq_depth_unknown", error=type(exc).__name__)
         await wait(stop, settings.metrics_interval_s)

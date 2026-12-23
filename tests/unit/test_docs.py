@@ -36,5 +36,4 @@ def test_the_design_lists_exactly_the_metrics_in_the_code() -> None:
         for path in SOURCE.rglob("*.py")
         for name in INSTRUMENT.findall(path.read_text(encoding="utf-8"))
     }
-    later = {"outbox_lag_seconds", "dlq_depth"}  # phase 4
-    assert in_code == documented - later
+    assert in_code == documented

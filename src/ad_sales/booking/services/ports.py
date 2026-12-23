@@ -20,6 +20,7 @@ from ad_sales.booking.public import (
     AvailView,
     CreateLine,
     CreateOrder,
+    EventData,
     LineView,
     OrderView,
 )
@@ -103,6 +104,20 @@ class Store(Protocol):
     async def insert_order(self, command: CreateOrder) -> OrderView: ...
     async def insert_line(self, order_id: UUID, command: CreateLine) -> LineView: ...
     async def avails(self, query: AvailsQuery) -> list[AvailView]: ...
+
+    async def had_offer(self, spot_id: UUID) -> bool:
+        """Whether the spot has, or ever had, a makegood offer."""
+        ...
+
+    async def makegood_candidates(self, spot_id: UUID, limit: int) -> list[UUID]: ...
+
+    async def emit(self, *events: tuple[str, EventData]) -> None:
+        """Write events to the outbox, in this transaction."""
+        ...
+
+    async def first_receipt(self, consumer: str, message_id: UUID) -> bool:
+        """Write the inbox row. False if the consumer already had the message."""
+        ...
 
     async def claim_key(
         self, client_id: UUID, key: str, request_hash: bytes

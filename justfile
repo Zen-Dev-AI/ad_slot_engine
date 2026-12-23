@@ -10,7 +10,7 @@ setup:
     uv sync
     uv run pre-commit install
 
-# Start Postgres (5435) and Grafana (http://localhost:3010)
+# Start Postgres (5435), ElasticMQ (9334) and Grafana (http://localhost:3010)
 up:
     docker compose up -d --wait
 
@@ -22,7 +22,7 @@ down:
 dev:
     uv run ads api --reload
 
-# Run the worker
+# Run the worker: periodic loops and the event consumer
 worker:
     uv run ads worker
 

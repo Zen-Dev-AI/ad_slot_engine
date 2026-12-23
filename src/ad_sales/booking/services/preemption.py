@@ -5,6 +5,7 @@ from uuid import uuid7
 from ad_sales.booking.domain.entities import NewSpot, Spot
 from ad_sales.booking.domain.preemption import choose_victims
 from ad_sales.booking.public import Preempt, PreemptionView, SpotView
+from ad_sales.booking.services import events
 from ad_sales.booking.services.holds import (
     check_line_allows,
     lock_and_reclaim,
@@ -42,6 +43,9 @@ async def preempt(store: Store, command: Preempt) -> PreemptionView:
 
     spots = await store.get_spots([n.id for n in new])
     preempted = await store.get_spots([v.id for v in victims])
+    await store.emit(
+        events.spots_confirmed(spots), *(events.spot_preempted(v) for v in preempted)
+    )
     return PreemptionView(
         spots=[SpotView.model_validate(s) for s in spots],
         preempted=[SpotView.model_validate(s) for s in preempted],

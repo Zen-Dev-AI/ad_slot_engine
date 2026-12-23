@@ -110,9 +110,9 @@ nothing slow inside the transaction and a `lock_timeout`. The wide-hold load tes
 | Role | Processes | Per process | Max |
 | --- | --- | --- | --- |
 | api | 4 | pool 8 + overflow 4 | 48 |
-| worker | 2 | pool 3, plus 1 session for loop locks | 8 |
+| worker | 2 | pool 5, plus 1 session for loop locks | 12 |
 | migrate | 1 | 1 | 1 |
-| **total** | | | **57 < 100 − 3 reserved − 10 headroom** |
+| **total** | | | **61 < 100 − 3 reserved − 10 headroom** |
 
 **At 10×** (50 stations): 8M breaks and 18M spots, still one primary. `breaks`, `spots` and
 `spot_history` get monthly partitions. What doesn't change is contention per hot break: one row,
@@ -444,7 +444,8 @@ spot with no open offer and no accepted or rejected one, so an expired offer put
 
 Traffic or an agent creates offers by hand (phase 3); the makegood planner proposes them
 automatically (phase 4): the first break by `airs_at`, then `id`, in the line's daypart and flight
-that has room and no separation conflict. It tries at most 5 candidates, each in its own savepoint
+that has room and no separation conflict, and airs at least 24 hours from now so the buyer can
+answer. It tries at most 5 candidates, each in its own savepoint
 (so only one break is locked at a time); none left → the spot stays on the backlog.
 
 ## 10. Events and background work
@@ -463,7 +464,9 @@ is **effectively once** for effects in the consumer's own database, which is all
 3. `UPDATE outbox SET published_at = now() WHERE id = ANY(:sent)`.
 
 A crash between 2 and 3 re-sends; the inbox removes the duplicate. The publisher is a port with an
-ElasticMQ adapter (SQS-compatible, no account).
+ElasticMQ adapter (SQS-compatible, no account). The adapter knows which queue wants which event type;
+a type without a subscriber counts as published. If the queue refuses anything, the loop fails, shows
+up in its age metric and slows down, up to 30 s between tries.
 
 ### 10.2 Consumer and inbox
 
@@ -476,6 +479,9 @@ receive → begin → INSERT INTO inbox … ON CONFLICT DO NOTHING
 error → rollback; retryable     → redelivered after a jittered backoff, DLQ after 5 receives
                   not retryable → straight to the DLQ
 ```
+
+A handler takes one message at a time, so its time limit (10 s) really is shorter than the visibility
+timeout (30 s). An error of a type we don't know counts as not retryable.
 
 The planner re-reads the spot instead of trusting message order. If an offer already exists (made by
 hand meanwhile), it does nothing; the one-open-offer index is its second guard.

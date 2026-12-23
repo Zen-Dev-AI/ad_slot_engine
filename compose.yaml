@@ -1,8 +1,8 @@
-# just up                                  Postgres and Grafana, for `just dev`
+# just up                                  Postgres, ElasticMQ and Grafana, for `just dev`
 # docker compose --profile app up --build  the whole app in Linux containers
 #
 # Host ports avoid the other zen_dev projects':
-#   5435 Postgres, 8010 API, 3010 Grafana, 4328 OTLP
+#   5435 Postgres, 8010 API, 3010 Grafana, 4328 OTLP, 9334 ElasticMQ
 name: ad-sales
 
 x-app: &app
@@ -13,6 +13,7 @@ x-app: &app
 
 x-app-env: &app-env
   ADS_DATABASE_URL: postgresql+psycopg://ads:ads@postgres:5432/ads
+  ADS_QUEUE_ENDPOINT_URL: http://elasticmq:9324
   ADS_OTEL_ENABLED: "true"
   ADS_OTEL_ENDPOINT: http://otel-lgtm:4318
   # Every process checks the whole connection budget, so all get the same counts.
@@ -33,6 +34,18 @@ services:
     healthcheck:
       # Over TCP: the first start also runs a temporary, socket-only server.
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ads -d ads"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  elasticmq:
+    # The local stand-in for SQS. Messages live in memory: a restart loses the
+    # ones in the queue, and their spots stay on the makegood backlog.
+    image: softwaremill/elasticmq-native:1.7.1
+    ports: ["127.0.0.1:9334:9324"]
+    volumes: [./docker/elasticmq.conf:/opt/elasticmq.conf:ro]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9324/health"]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -74,7 +87,8 @@ services:
     environment: *app-env
     deploy:
       replicas: ${ADS_WORKER_PROCESSES:-2}
-    depends_on: *after-migrate
+    depends_on: # not on the queue: without it, events just wait in the outbox
+      <<: *after-migrate
 
 volumes:
   postgres:

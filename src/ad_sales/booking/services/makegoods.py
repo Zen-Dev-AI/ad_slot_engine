@@ -6,6 +6,7 @@ from uuid import UUID, uuid7
 from ad_sales.booking.domain.entities import Offer
 from ad_sales.booking.domain.errors import BookingError, Code
 from ad_sales.booking.public import CreateOffer, HoldView, OfferView, SpotRequest
+from ad_sales.booking.services import events
 from ad_sales.booking.services.holds import (
     check_active,
     check_inside_line,
@@ -45,6 +46,7 @@ async def create_offer(store: Store, spot_id: UUID, command: CreateOffer) -> Off
     )
     offer = Offer(uuid7(), spot_id, hold.id, "offered")
     await store.insert_offer(offer)
+    await store.emit(events.offer_changed(offer, "offered"))
     return _view(offer, hold)
 
 
@@ -58,6 +60,9 @@ async def accept_offer(store: Store, offer_id: UUID) -> OfferView:
         raise hold_expired()
     await store.close_offer(offer_id, "accepted")
     await store.mark_made_good(offer.preempted_spot_id)
+    await store.emit(
+        events.spots_confirmed(replacement), events.offer_changed(offer, "accepted")
+    )
     return await read_offer(store, offer_id)
 
 
@@ -71,6 +76,9 @@ async def reject_offer(store: Store, offer_id: UUID) -> OfferView:
         raise hold_expired()
     await store.end_hold(hold.id, "released")
     await store.close_offer(offer_id, "rejected")
+    await store.emit(
+        events.hold_ended(hold, "released"), events.offer_changed(offer, "rejected")
+    )
     return await read_offer(store, offer_id)
 
 

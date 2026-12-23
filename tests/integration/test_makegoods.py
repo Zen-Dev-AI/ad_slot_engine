@@ -13,7 +13,7 @@ pytestmark = pytest.mark.anyio
 
 async def backlog(world: World) -> float:
     async with transaction(world.engine, world.settings) as conn:
-        return (await PgMaintenance().gauges(conn))["makegood_backlog"]
+        return (await PgMaintenance(world.settings).gauges(conn))["makegood_backlog"]
 
 
 async def refused(work: object) -> BookingError:

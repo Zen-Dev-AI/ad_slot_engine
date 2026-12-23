@@ -8,7 +8,7 @@ It's a learning project built to production standards: Python 3.14, FastAPI, Pos
 modular monolith. The point is the hotel-booking-style problems: contention on the last seconds of
 a hot break, holds that expire, preemption, and events that can't be lost.
 
-**Status:** phase 1, bootstrap: tooling, health checks, containers and CI. No booking features yet.
+**Status:** see the end of the [plan](docs/plan.md).
 
 ## Run it
 
@@ -16,9 +16,11 @@ Needs [uv](https://docs.astral.sh/uv/), [just](https://just.systems/) and Docker
 
 ```sh
 just setup      # dependencies and git hooks
-just up         # Postgres and Grafana (http://localhost:3010)
+just up         # Postgres, ElasticMQ and Grafana (http://localhost:3010)
 just migrate
+just seed       # stations, 52 weeks of breaks, development API keys
 just dev        # http://localhost:8010/docs
+just worker     # in another terminal: sweeper, outbox relay, makegood planner
 just check      # everything CI runs
 ```
 

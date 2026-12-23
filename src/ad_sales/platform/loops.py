@@ -23,6 +23,7 @@ log = structlog.stdlib.get_logger(__name__)
 
 RECORD_EVERY_S = 5.0
 RETRY_LOCK_S = 2.0
+MAX_BACKOFF_S = 30.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,6 +99,7 @@ async def run_loop(
 ) -> None:
     """Run one loop until ``stop``. An error is logged and the loop goes on."""
     recorded = -RECORD_EVERY_S
+    failures = 0
     while not stop.is_set():
         if not await locks.holds(loop.name):
             await wait(stop, RETRY_LOCK_S)
@@ -106,13 +108,21 @@ async def run_loop(
         try:
             async with asyncio.timeout(loop.time_limit_s):
                 more = await loop.run()
+                failures = 0
                 if time.monotonic() - recorded >= RECORD_EVERY_S:
                     await _record_success(engine, loop.name)
                     recorded = time.monotonic()
         except Exception:
-            log.exception("loop_failed", loop=loop.name)
+            failures += 1
+            log.exception("loop_failed", loop=loop.name, failures=failures)
         if not more:
-            await wait(stop, loop.interval_s)
+            # A loop that keeps failing slows down, up to MAX_BACKOFF_S.
+            pause = backoff(failures) if failures else 0
+            await wait(stop, max(loop.interval_s, pause))
+
+
+def backoff(failures: int) -> float:
+    return min(MAX_BACKOFF_S, 0.1 * 2**failures)
 
 
 async def wait(stop: asyncio.Event, seconds: float) -> None:

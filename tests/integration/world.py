@@ -203,7 +203,7 @@ class World:
 
     async def assert_invariants(self) -> None:
         async with transaction(self.engine, self.settings) as conn:
-            found = await PgMaintenance().check_invariants(conn)
+            found = await PgMaintenance(self.settings).check_invariants(conn)
         assert found == {"capacity": 0, "drift": 0, "separation": 0}
 
     def raw_spot(self, line: UUID, break_id: UUID, **overrides: Any) -> UUID:

@@ -8,6 +8,7 @@ from ad_sales.booking.services.ports import MaintenanceQueries, UnitOfWork
 from ad_sales.platform.config import Settings
 from ad_sales.platform.db import transaction
 from ad_sales.platform.loops import Loop
+from ad_sales.platform.outbox import OutboxRelay
 
 log = structlog.stdlib.get_logger(__name__)
 
@@ -21,11 +22,13 @@ class BookingLoops:
         settings: Settings,
         uow: UnitOfWork,
         queries: MaintenanceQueries,
+        relay: OutboxRelay,
     ) -> None:
         self.engine = engine
         self.settings = settings
         self.uow = uow
         self.queries = queries
+        self.relay = relay
 
     def all(self) -> list[Loop]:
         s = self.settings
@@ -37,6 +40,7 @@ class BookingLoops:
                 30,
                 self.check_invariants,
             ),
+            Loop("outbox_relay", s.outbox_relay_interval_s, 10, self.relay.run_batch),
             Loop("purge", s.purge_interval_s, 300, self.purge),
         ]
 

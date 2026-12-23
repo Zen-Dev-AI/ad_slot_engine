@@ -27,6 +27,14 @@ makegood_backlog = meter.create_gauge(
     "makegood_backlog",
     description="Preempted spots with no open, accepted or rejected offer",
 )
+outbox_lag = meter.create_gauge(
+    "outbox_lag_seconds",
+    unit="s",
+    description="Age of the oldest event not yet published",
+)
+dlq_depth = meter.create_gauge(
+    "dlq_depth", description="Messages in the dead-letter queues"
+)
 loop_age = meter.create_gauge(
     "worker_loop_last_success_age_seconds",
     unit="s",
@@ -37,4 +45,5 @@ loop_age = meter.create_gauge(
 DATABASE_GAUGES = {
     "hold_expiry_lag": hold_expiry_lag,
     "makegood_backlog": makegood_backlog,
+    "outbox_lag": outbox_lag,
 }

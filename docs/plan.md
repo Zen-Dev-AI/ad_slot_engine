@@ -143,4 +143,5 @@ pinned at bootstrap after checking current docs.
 | 1. Bootstrap | Done 2026-12-23 |
 | 2. Holds and contention | Done 2026-12-23 |
 | 3. Preemption and makegoods | Done 2026-12-23 |
-| 4–6 | Not started |
+| 4. Outbox and the makegood planner | Done 2026-12-23 |
+| 5–6 | Not started |

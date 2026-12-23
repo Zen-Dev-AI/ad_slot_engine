@@ -189,6 +189,86 @@ class Page[T](BaseModel):
     next_cursor: str | None = None
 
 
+# --- events --------------------------------------------------------------------
+
+
+class EventData(BaseModel):
+    """What happened. Consumers must ignore fields they don't know."""
+
+    model_config = ConfigDict(frozen=True)
+
+
+class SpotRef(EventData):
+    spot_id: UUID
+    break_id: UUID
+
+
+class HoldPlaced(EventData):
+    hold_id: UUID
+    order_line_id: UUID
+    purpose: str
+    expires_at: AwareDatetime
+    spots: list[SpotRef]
+
+
+class HoldEnded(EventData):
+    hold_id: UUID
+    order_line_id: UUID
+    purpose: str
+
+
+class SpotsConfirmed(EventData):
+    order_line_id: UUID
+    hold_id: UUID | None = Field(description="None when booked by preempting")
+    spots: list[SpotRef]
+
+
+class SpotPreempted(EventData):
+    spot_id: UUID
+    break_id: UUID
+    order_line_id: UUID
+    preempted_by_spot_id: UUID
+
+
+class SpotCancelled(EventData):
+    spot_id: UUID
+    break_id: UUID
+    order_line_id: UUID
+
+
+class OfferChanged(EventData):
+    offer_id: UUID
+    preempted_spot_id: UUID
+    hold_id: UUID
+
+
+EVENTS: dict[str, type[EventData]] = {
+    "booking.hold.placed.v1": HoldPlaced,
+    "booking.hold.released.v1": HoldEnded,
+    "booking.hold.expired.v1": HoldEnded,
+    "booking.spots.confirmed.v1": SpotsConfirmed,
+    "booking.spot.preempted.v1": SpotPreempted,
+    "booking.spot.cancelled.v1": SpotCancelled,
+    "booking.makegood.offered.v1": OfferChanged,
+    "booking.makegood.accepted.v1": OfferChanged,
+    "booking.makegood.rejected.v1": OfferChanged,
+    "booking.makegood.expired.v1": OfferChanged,
+}
+
+
+class CloudEvent[T: EventData](BaseModel):
+    """The CloudEvents 1.0 envelope, with its distributed tracing extension."""
+
+    specversion: Literal["1.0"] = "1.0"
+    id: UUID
+    source: str = "ad-sales/booking"
+    type: str
+    time: AwareDatetime
+    datacontenttype: Literal["application/json"] = "application/json"
+    traceparent: str | None = None
+    data: T
+
+
 # --- the service -------------------------------------------------------------
 
 

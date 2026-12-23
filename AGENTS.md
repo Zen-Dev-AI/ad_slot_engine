@@ -10,12 +10,12 @@ Rules for working in this repo (people and coding agents). The design is
 
 ```sh
 just setup            # uv sync, pre-commit install
-just up               # Postgres (5435) and Grafana (http://localhost:3010) in Docker
+just up               # Postgres (5435), ElasticMQ (9334), Grafana (http://localhost:3010)
 just migrate          # alembic upgrade head
 just dev              # API on http://localhost:8010 with reload
-just worker           # the worker: periodic loops
+just worker           # the worker: periodic loops and the event consumer
 just seed             # 5 stations, 52 weeks of breaks, development API keys
-just docs             # regenerate docs/openapi.json; a test fails when it's stale
+just docs             # regenerate docs/openapi.json and docs/events; a test fails when stale
 just bench            # locking options A-D, then row lock vs conditional update in pgbench
 just test             # unit tests (no Docker)
 just test-all         # unit + integration (testcontainers) + coverage threshold

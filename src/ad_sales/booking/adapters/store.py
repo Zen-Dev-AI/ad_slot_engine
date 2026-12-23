@@ -4,9 +4,9 @@ import json
 import time
 from collections.abc import AsyncGenerator, Sequence
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid7
 
 from opentelemetry import trace
 from sqlalchemy import TextClause, text
@@ -26,8 +26,10 @@ from ad_sales.booking.domain.errors import BookingError, Code
 from ad_sales.booking.public import (
     AvailsQuery,
     AvailView,
+    CloudEvent,
     CreateLine,
     CreateOrder,
+    EventData,
     LineView,
     OrderView,
 )
@@ -35,6 +37,7 @@ from ad_sales.booking.services.metrics import lock_wait
 from ad_sales.booking.services.ports import StoredResponse
 from ad_sales.platform.config import Settings
 from ad_sales.platform.db import transaction
+from ad_sales.platform.tracing import current_traceparent
 
 HOLD_COLUMNS = "id, order_line_id, purpose, status, expires_at"
 OFFER_COLUMNS = "id, preempted_spot_id, hold_id, status"
@@ -301,6 +304,13 @@ class PgStore:
         """)
         return bool(await self.conn.scalar(sql, {"id": spot_id}))
 
+    async def had_offer(self, spot_id: UUID) -> bool:
+        sql = text("""
+            SELECT EXISTS (SELECT FROM booking.makegood_offers
+                           WHERE preempted_spot_id = :id)
+        """)
+        return bool(await self.conn.scalar(sql, {"id": spot_id}))
+
     async def insert_offer(self, offer: Offer) -> None:
         sql = text(f"""
             INSERT INTO booking.makegood_offers ({OFFER_COLUMNS})
@@ -442,6 +452,61 @@ class PgStore:
             class_id=query.class_id,
             rate_cents=query.rate_cents,
         )
+
+    async def makegood_candidates(self, spot_id: UUID, limit: int) -> list[UUID]:
+        # The buyer needs time to answer, so not the next few hours.
+        sql = text("""
+            SELECT b.id
+            FROM booking.spots s
+            JOIN booking.order_lines l ON l.id = s.order_line_id
+            JOIN booking.breaks b ON b.daypart_id = l.daypart_id
+                AND l.flight @> b.broadcast_date
+            WHERE s.id = :spot_id AND b.airs_at > now() + interval '24 hours'
+              AND b.booked_seconds + s.length_seconds <= b.capacity_seconds
+              AND NOT EXISTS (
+                SELECT FROM booking.spots x
+                WHERE x.break_id = b.id AND x.status IN ('held', 'confirmed')
+                  AND x.product_category_id = s.product_category_id
+                  AND x.advertiser_id <> s.advertiser_id)
+            ORDER BY b.airs_at, b.id LIMIT :limit
+        """)
+        rows = await self.conn.scalars(sql, {"spot_id": spot_id, "limit": limit})
+        return list(rows)
+
+    # --- events --------------------------------------------------------------
+
+    async def emit(self, *events: tuple[str, EventData]) -> None:
+        if not events:
+            return
+        traceparent = current_traceparent()
+        now = datetime.now(UTC)
+        bodies = [
+            CloudEvent(
+                id=uuid7(), type=type_, time=now, traceparent=traceparent, data=data
+            )
+            for type_, data in events
+        ]
+        await self.conn.execute(
+            text("""
+                INSERT INTO booking.outbox (id, type, event)
+                SELECT * FROM unnest(CAST(:ids AS uuid[]), CAST(:types AS text[]),
+                                     CAST(:events AS jsonb[]))
+            """),
+            {
+                "ids": [b.id for b in bodies],
+                "types": [b.type for b in bodies],
+                "events": [b.model_dump_json(serialize_as_any=True) for b in bodies],
+            },
+        )
+
+    async def first_receipt(self, consumer: str, message_id: UUID) -> bool:
+        # A concurrent duplicate waits here until the first one is decided.
+        sql = text("""
+            INSERT INTO booking.inbox (consumer, message_id) VALUES (:consumer, :id)
+            ON CONFLICT DO NOTHING
+        """)
+        result = await self.conn.execute(sql, {"consumer": consumer, "id": message_id})
+        return result.rowcount == 1
 
     # --- idempotency keys ----------------------------------------------------
 
