@@ -1,0 +1,51 @@
+/* Both demo pages. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f4f1, #15181a);
+  --panel: light-dark(#ffffff, #1e2225);
+  --ink: light-dark(#1b2023, #e8eae6);
+  --muted: light-dark(#5c6569, #9ba4a6);
+  --line: light-dark(#d5d9d4, #353b3e);
+  --track: light-dark(#e6e9e4, #2b3033);
+  --other: light-dark(#a3abad, #687175);
+  --accent: light-dark(#1b2023, #e8eae6);
+  --on-accent: light-dark(#ffffff, #15181a);
+  --good: light-dark(#12734d, #55c795);
+  --bad: light-dark(#ad3221, #f0907f);
+  --b0: light-dark(#2a6fc9, #5c9bea);
+  --b1: light-dark(#d9622b, #ee8a58);
+  --b2: light-dark(#15906a, #3dbb92);
+  --b3: light-dark(#7a45b8, #b088e6);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+p { margin: 0 0 10px; }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end;
+  padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { align-self: center; }
+label { display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
+select, input, button { font: inherit; color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; min-height: 36px; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:disabled { opacity: .5; cursor: default; }
+button.main { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--b0); outline-offset: 2px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 16px; margin-bottom: 16px; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; font-size: 13px;
+  color: var(--muted); }
+.dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px;
+  background: var(--c); margin-right: 6px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.good { color: var(--good); } .bad { color: var(--bad); }
+#problem { padding: 12px 24px; background: var(--bad); color: var(--bg); }
+[hidden] { display: none !important; }
+nav { display: flex; gap: 16px; align-self: center; margin-right: auto; }
+nav a { color: var(--muted); }
+nav a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }

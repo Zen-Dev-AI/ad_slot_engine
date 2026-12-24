@@ -82,7 +82,7 @@ them when the log is built; that is in [later.md](later.md).
 | Limits | Bodies ≤ 256 KB, enforced while received; ≤ 100 spots per request; page size ≤ 200 |
 
 **Out of scope:** AI intake (phase 2 of the wider project), a product UI (there is a
-[demo page](../src/ad_sales/entrypoints/demo.html), only in development), real identity, and everything in
+[demo](../src/ad_sales/entrypoints/demo/__init__.py), only in development), real identity, and everything in
 [later.md](later.md).
 
 ## 3. Scale estimates
@@ -599,7 +599,7 @@ src/ad_sales/
     api/  loops/  consumers/
     wiring.py    builds the module
   intake/        phase 2 of the wider project; an empty package for now
-  entrypoints/   api.py, worker.py, cli.py, demo.py (a page at /demo when ADS_ENV=dev)
+  entrypoints/   api.py, worker.py, cli.py, demo/ (pages at /demo when ADS_ENV=dev)
 ```
 
 Import-linter contracts, in `pyproject.toml` from phase 1:

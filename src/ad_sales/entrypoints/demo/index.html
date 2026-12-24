@@ -4,50 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Commercial breaks: booking demo</title>
+<link rel="stylesheet" href="/demo/shared.css">
 <style>
-  :root {
-    color-scheme: light dark;
-    --bg: light-dark(#f3f4f1, #15181a);
-    --panel: light-dark(#ffffff, #1e2225);
-    --ink: light-dark(#1b2023, #e8eae6);
-    --muted: light-dark(#5c6569, #9ba4a6);
-    --line: light-dark(#d5d9d4, #353b3e);
-    --track: light-dark(#e6e9e4, #2b3033);
-    --other: light-dark(#a3abad, #687175);
-    --accent: light-dark(#1b2023, #e8eae6);
-    --on-accent: light-dark(#ffffff, #15181a);
-    --good: light-dark(#12734d, #55c795);
-    --bad: light-dark(#ad3221, #f0907f);
-    --b0: light-dark(#2a6fc9, #5c9bea);
-    --b1: light-dark(#d9622b, #ee8a58);
-    --b2: light-dark(#15906a, #3dbb92);
-    --b3: light-dark(#7a45b8, #b088e6);
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
-  h1 { font-size: 20px; margin: 0; }
-  h2 { font-size: 16px; margin: 0 0 8px; }
-  p { margin: 0 0 10px; }
-  .muted { color: var(--muted); }
-  .num { font-variant-numeric: tabular-nums; }
-  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end;
-    padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
-  header h1 { margin-right: auto; align-self: center; }
-  label { display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
-  select, input, button { font: inherit; color: var(--ink); background: var(--panel);
-    border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; min-height: 36px; }
-  button { cursor: pointer; }
-  button:hover:not(:disabled) { border-color: var(--ink); }
-  button:disabled { opacity: .5; cursor: default; }
-  button.main { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-  :focus-visible { outline: 2px solid var(--b0); outline-offset: 2px; }
   main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px;
     padding: 20px 24px; align-items: start; }
   @media (max-width: 960px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px; }
     main > :last-child { order: -1; } }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
-    padding: 16px; margin-bottom: 16px; }
   #grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
   @media (max-width: 1250px) { #grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 480px) { #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -62,10 +24,6 @@
   .bar span { background: var(--c); }
   .bar .held { background: repeating-linear-gradient(135deg, var(--c) 0 4px,
     color-mix(in srgb, var(--c) 40%, var(--panel)) 4px 8px); }
-  .key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; font-size: 13px;
-    color: var(--muted); }
-  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px;
-    background: var(--c); margin-right: 6px; }
   .buyers { display: grid; gap: 6px; margin: 0 0 12px; border: 0; padding: 0; }
   .buyers label { display: flex; align-items: center; gap: 8px; padding: 7px 10px;
     border: 1px solid var(--line); border-radius: 6px; font-size: 14px; color: var(--ink);
@@ -73,7 +31,6 @@
   .buyers label:has(:checked) { border-color: var(--ink); }
   .buyers input { min-height: 0; margin: 0; }
   .buyers .price { margin-left: auto; color: var(--muted); white-space: nowrap; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .items { list-style: none; margin: 0; padding: 0; }
   .items li { padding: 10px 0; border-top: 1px solid var(--line); }
   .items li:first-child { border-top: 0; padding-top: 2px; }
@@ -81,20 +38,21 @@
   #log { max-height: 340px; overflow: auto; }
   #log li { display: grid; grid-template-columns: 62px 1fr auto; gap: 8px; padding: 6px 0;
     font-size: 14px; }
-  .good { color: var(--good); } .bad { color: var(--bad); }
   .crowd { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; margin: 10px 0; }
   .crowd i { aspect-ratio: 1; border-radius: 2px; background: var(--track); }
   .crowd .ok { background: var(--good); }
   .crowd .separation_conflict { background: var(--b1); }
   .crowd .break_full { background: var(--other); }
   .crowd .failed { background: var(--bad); }
-  #problem { padding: 12px 24px; background: var(--bad); color: var(--bg); }
-  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <header>
   <h1>Commercial breaks</h1>
+  <nav aria-label="Demo pages">
+    <a href="/demo" aria-current="page">Book</a>
+    <a href="/demo/how-it-works">How it works</a>
+  </nav>
   <label>Station <select id="station"></select></label>
   <label>Part of the day <select id="daypart"></select></label>
   <label>Broadcast day <input id="day" type="date"></label>
@@ -118,10 +76,7 @@
   </div>
 </main>
 <script type="module">
-const $ = (id) => document.getElementById(id);
-const API = "/v1/booking";
-// Development keys, made by `just seed`. They exist nowhere else.
-const KEYS = { ae: "dev-ae-key", traffic: "dev-traffic-key" };
+import { $, call, get, h, money, post, REFUSED, reference, titled } from "/demo/shared.js";
 
 const BUYERS = [
   { name: 0, category: "Auto dealers", cls: "IP", rate: 10000 },
@@ -129,17 +84,6 @@ const BUYERS = [
   { name: 2, category: "Law firms", cls: "IP", rate: 15000 },
   { name: 3, category: "Auto dealers", cls: "P1", rate: 50000 },
 ];
-const REFUSED = {
-  break_full: "the break is full",
-  separation_conflict: "a competitor is already in this break",
-  preemption_not_possible: "nothing in this break can be bumped for it",
-  break_aired: "the break has already aired",
-  hold_expired: "the hold has expired",
-  invalid_state: "it has changed in the meantime",
-  offer_exists: "there is already an offer",
-  lock_timeout: "too many buyers at once, try again",
-  dependency_unavailable: "the database didn't answer, try again",
-};
 
 const state = {
   ref: {}, buyers: [], breaks: [], spots: [], holds: new Map(), offers: new Map(),
@@ -148,36 +92,6 @@ const state = {
 
 // --- helpers ---------------------------------------------------------------
 
-function h(tag, props = {}, ...children) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
-    else if (k === "style") el.style.cssText = v;
-    else if (v === true) el.setAttribute(k, "");
-    else if (v !== false && v != null) el.setAttribute(k, v);
-  }
-  el.append(...children.filter((c) => c != null && c !== false));
-  return el;
-}
-
-class Refusal extends Error {
-  constructor(status, body) { super(body.detail || `HTTP ${status}`); this.code = body.code; }
-}
-
-async function call(method, path, { body, role = "ae", key } = {}) {
-  const headers = { Authorization: `Bearer ${KEYS[role]}` };
-  if (method === "POST") {
-    headers["Idempotency-Key"] = key || crypto.randomUUID();
-    if (body) headers["Content-Type"] = "application/json";
-  }
-  const response = await fetch(path, { method, headers, body: body && JSON.stringify(body) });
-  const answer = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Refusal(response.status, answer);
-  return answer;
-}
-const get = (path) => call("GET", API + path);
-const post = (path, options) => call("POST", API + path, options);
-
 const station = () => state.ref.stations.find((s) => s.id === $("station").value);
 function when(iso, withDay = false) {
   return new Intl.DateTimeFormat("en-US", {
@@ -185,8 +99,6 @@ function when(iso, withDay = false) {
     ...(withDay && { weekday: "short", month: "short", day: "numeric" }),
   }).format(new Date(iso));
 }
-const money = (cents) => `$${(cents / 100).toLocaleString("en-US")}`;
-const titled = (code) => code.toLowerCase().replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
 const live = (s) => s.status === "held" || s.status === "confirmed";
 const buyerOf = (spot) => state.buyers.find((b) => b.line === spot.order_line_id);
 const selected = () => state.breaks.find((b) => b.break_id === state.selected);
@@ -219,9 +131,8 @@ async function act(work, refusedText) {
 // --- loading ---------------------------------------------------------------
 
 async function start() {
-  const [stations, dayparts, classes, categories, advertisers] = await Promise.all(
-    ["/stations", "/dayparts", "/classes-of-time", "/product-categories", "/advertisers"].map(get));
-  Object.assign(state.ref, { stations, dayparts, classes, categories, advertisers });
+  Object.assign(state.ref, await reference());
+  const { stations } = state.ref;
   $("station").replaceChildren(...stations.map((s) => h("option", { value: s.id }, s.call_sign)));
   const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   Object.assign($("day"), { min: day(0), max: day(350), value: day(2) });
@@ -500,13 +411,13 @@ async function runRush(b) {
       h("h2", {}, `Room for ${room}, 100 buyers, ${won.length} got a spot`),
       h("div", { class: "crowd", "aria-hidden": "true" }, ...result.answers.map((a) =>
         h("i", { class: known.includes(a.outcome) ? a.outcome : "failed",
-          title: `${a.advertiser}, ${a.category}: ${REFUSED[a.outcome] ?? "got a spot"} (${a.ms} ms)` }))),
+          title: `${a.advertiser}, ${a.category}: ${REFUSED[a.outcome] ?? "got a spot"} (${Math.round(a.ms)} ms)` }))),
       h("p", { class: "key" }, ...[
         h("span", {}, dot("var(--good)"), `${won.length} got a spot`),
         h("span", {}, dot("var(--other)"), `${count("break_full")} refused, full`),
         count("separation_conflict") > 0 && h("span", {}, dot("var(--b1)"), `${count("separation_conflict")} refused, competitor in the break`),
         failed > 0 && h("span", {}, dot("var(--bad)"), `${failed} failed, can try again`)].filter(Boolean)),
-      h("p", { style: "margin:12px 0 0" }, `Everyone had an answer within ${result.ms} ms. In: `
+      h("p", { style: "margin:12px 0 0" }, `Everyone had an answer within ${Math.round(result.ms)} ms. In: `
         + `${won.map((a) => `${a.advertiser} (${a.category.toLowerCase()})`).join(", ")}. `
         + "These holds end after 60 seconds."));
     return `100 buyers asked at once: ${won.length} got a spot, with room for ${room}.`;
