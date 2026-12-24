@@ -34,11 +34,11 @@ shared factory (psycopg's async mode doesn't work with Windows' default loop).
 
 ## Layout
 
-- `src/ad_sales/platform`: config, db, loop runner, outbox relay, inbox and consumer runner,
-  idempotency, HTTP pieces, telemetry. Imports no module.
+- `src/ad_sales/platform`: config, db, loop runner, outbox relay, queue, consumer runner, HTTP
+  pieces, telemetry. Imports no module.
 - `src/ad_sales/booking`: the booking module. `public.py` is its interface for other modules;
-  `domain/` (no framework imports), `services/` (use cases, `ports.py`), `adapters/`, `api/`,
-  `loops/`, `consumers/`, `wiring.py`.
+  `domain/` (no framework imports), `services/` (use cases, `ports.py`), `adapters/` (locks
+  and writes, also the inbox and idempotency keys), `api/`, `loops/`, `consumers/`, `wiring.py`.
 - `src/ad_sales/intake`: empty until the wider project's phase 2. Uses only `booking.public` or
   booking events.
 - `src/ad_sales/entrypoints`: API app factory, worker, CLI (`ads`). Thin. `demo/` holds two
@@ -46,6 +46,8 @@ shared factory (psycopg's async mode doesn't work with Windows' default loop).
 - `migrations/`: Alembic. `bench/`: contention benchmark. `loadtest/`: k6 scenarios, drills
   and raw results. `docs/`: design, plan,
   results, postmortems, generated OpenAPI and event schemas.
+- `concepts/`: the ideas, without source code; its README is the start page. A `README.md` in
+  `services/`, `adapters/`, `platform/`, `demo/`, `migrations/` and `loadtest/` explains that code.
 
 ## Rules
 
@@ -80,4 +82,6 @@ shared factory (psycopg's async mode doesn't work with Windows' default loop).
 - Log with structlog, as events with fields: `log.info("hold_placed", hold_id=...)`.
 - **Docs are claims.** If code and docs disagree, fix one of them in the same change. Load-test,
   benchmark and chaos results are committed raw, or the doc says they're local only.
+- **Source snippets live only in feature READMEs**, under a line like ``From `locks.py`:``.
+  `tests/unit/test_snippets.py` checks them, and every relative link.
 - Ask before committing or pushing. Conventional Commits.

@@ -1,5 +1,7 @@
 # Contention: what the locking options cost
 
+The options are explained in [preventing oversells](../concepts/overselling.md).
+
 _Measured 2026-12-23 on one laptop: Windows 11, Docker Desktop with 12 CPUs and 24 GB, Postgres 18
 with default settings. Compare options with each other, not with other machines._
 

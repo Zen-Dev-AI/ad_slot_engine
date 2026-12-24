@@ -2,10 +2,9 @@
 
 _Last updated: 2026-12-23. Status: approved 2026-12-23 (revision 3)._
 
-The booking core of a TV ad sales company, from the
-[ad-sales-platform](../../zen_dev_projects_planning/projects/ad-sales-platform/README.md) planning
-note. The design is [design.md](design.md). The focus is contention, holds, preemption and reliable
-events. **The project is done after phase 6**; everything else is in [later.md](later.md).
+The booking core of a TV ad sales company, from the ad-sales-platform planning note (kept outside
+this repo). The design is [design.md](design.md). The focus is contention, holds, preemption and
+reliable events. **The project is done after phase 6**; everything else is in [later.md](later.md).
 
 ## Rules for every phase
 
@@ -139,6 +138,12 @@ pinned at bootstrap after checking current docs.
   SQLAlchemy's hooks, so the booking code has no demo code in it.
 - **Tests:** the pages don't exist outside development; a rush fills the break and no more; the lock has
   one owner at a time; the event path shows one spot only.
+
+### Added after phase 6: docs to learn from
+
+- **Built:** `concepts/` explains the ideas without code, a README next to the code explains each main
+  folder, and the design keeps the decisions. `tests/unit/test_snippets.py` fails when a quoted snippet no
+  longer matches its file, or a link leads nowhere.
 
 ### Optional extras, in order ([later.md](later.md))
 

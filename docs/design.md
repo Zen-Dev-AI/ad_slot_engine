@@ -1,6 +1,6 @@
 # System design: ad sales platform (booking)
 
-_Phase 0 of the [plan](plan.md). Last updated: 2026-12-23. Status: approved 2026-12-23 (revision 3)._
+_Phase 0 of the [plan](plan.md). Last updated: 2026-12-24. Status: approved 2026-12-23 (revision 3)._
 
 Built phase by phase; the plan's status table says how far. When the code and this document
 disagree, one of them is fixed in the same change ([AGENTS.md](../AGENTS.md)). Anything outside the core
@@ -286,7 +286,8 @@ row directly.
 ## 7. Contention deep dive: the last 30 seconds of a hot break
 
 A late-news break: 120 s capacity, 90 s booked. 100 holds for :30 spots arrive within a second;
-exactly one may win. Some of those requests also hold 19 other breaks.
+exactly one may win. Some of those requests also hold 19 other breaks. The idea is explained in
+[preventing oversells](../concepts/overselling.md).
 
 ### 7.1 Options
 
@@ -304,30 +305,15 @@ time under the lock, and B is 15 times slower. So C didn't earn a fast path.
 
 ### 7.2 The pick: ordered row locks + a guarded set-based update, at READ COMMITTED
 
-Every change to a break's seconds goes through one write path:
+Every change to a break's seconds goes through one write path
+([the code](../src/ad_sales/booking/adapters/README.md)):
 
-```sql
--- 1. Lock every break the request touches, in id order.
-SELECT id, capacity_seconds, booked_seconds, airs_at FROM booking.breaks
-WHERE id = ANY(:break_ids) ORDER BY id FOR UPDATE;
-
---    Then read the time once. Not in the query above: its WHERE runs before the wait for the lock,
---    and isn't checked again if the row didn't change. airs_at <= now: 409 break_aired.
-SELECT clock_timestamp();
-
--- 2. Give back the seconds of expired holds in these breaks (section 8.2).
-
--- 3. Guarded update. Seconds are summed per break first: a bookend pair names its break twice,
---    and UPDATE ... FROM applies only one joined row per target row.
-UPDATE booking.breaks b SET booked_seconds = b.booked_seconds + r.need
-FROM (SELECT break_id, sum(length)::int AS need
-      FROM unnest(:break_ids, :lengths) AS x(break_id, length) GROUP BY break_id) r
-WHERE b.id = r.break_id AND b.booked_seconds + r.need <= b.capacity_seconds
-RETURNING b.id;
--- fewer rows than distinct breaks: roll back to the savepoint, 409 break_full
-
--- 4. Insert the spots in one multi-row INSERT; spots_separation may raise 23P01 here.
-```
+1. Lock every break the request touches, in id order. Then read the time once, in a query of its own.
+   An aired break: `409 break_aired`.
+2. Give back the seconds of expired holds in these breaks (section 8.2).
+3. Guarded update: add the seconds, summed per break, where they fit. Fewer rows than distinct breaks:
+   roll back to the savepoint, `409 break_full`.
+4. Insert the spots in one statement; `spots_separation` may raise `23P01` here.
 
 The lock gives a stable view of the break; the guard and the `CHECK` keep capacity safe even if a
 future path forgets it. READ COMMITTED is enough because every conflict is on rows we lock
@@ -358,14 +344,11 @@ consumer runner only ask it.
 A hold is a group of `held` spots for one line with one `expires_at`: now + TTL (default 15 min,
 1 min–24 h; makegood offers default to 72 h, at most 7 days), **capped at the earliest `airs_at`
 of its breaks**. The response returns the actual value. Its seconds count against capacity while it
-lives. Confirm locks the hold and flips it and its spots in one transaction; release gives the
-seconds back.
+lives.
 
-**Expiry is decided by the clock, not the sweeper.** Confirm checks `expires_at` against the
-database clock under the hold's row lock, so *who may confirm* is exact. Only the return of
-*capacity* can lag. One clock decides, so app servers may disagree about the time. If the database's
-own clock jumps back (Docker Desktop's does, by up to 2 s under load), an expired hold can become
-confirmable again, but only while its seconds are still its own.
+**Expiry is decided by the clock, not the sweeper:** *who may confirm* is exact, by the database clock
+under the hold's row lock, and only the return of *capacity* can lag. Why, and what happens when that
+clock jumps back: [holds and expiry](../concepts/holds-and-expiry.md).
 
 ### 8.1 Sweeper vs a durable timer per hold
 
@@ -381,24 +364,13 @@ system is added.
 
 ### 8.2 Giving expired seconds back
 
-One function, `free_expired(breaks)`, called with those breaks **already locked**:
+One function, `free_expired`, called with the breaks **already locked**. It starts from held spots, not
+from active holds, so a hold over two breaks can be freed in two calls. `hold.expired` goes to the
+outbox only from the call that changed the hold, so once per hold. A makegood hold's offer expires with
+it. The code is in [`services/`](../src/ad_sales/booking/services/README.md). It has two callers:
 
-1. Find their `held` spots with `hold_expires_at <= now` and lock those spots' holds, in id order,
-   where the hold is `active` **or already `expired`**. A confirmed or released hold never matches,
-   also when it was confirmed while we waited for its lock.
-2. Set the `active` ones to `expired`. **`hold.expired` is written to the outbox only for the holds
-   this statement changed**, so it's sent once per hold, however many sweeps free its spots. A
-   makegood hold's offer is set to `expired` here too, with its event.
-3. Set those holds' spots **in the locked breaks** to `expired`; subtract their seconds per break.
-
-A hold over breaks A and B, with B locked elsewhere, is freed in A now and in B by a later call:
-the search starts from held spots, not from active holds, so B's seconds can't be lost.
-
-It has two callers:
-
-- **The sweeper**, every 5 s: `SELECT id FROM breaks b WHERE EXISTS (an expired held spot) ORDER BY
-  id LIMIT 500 FOR UPDATE SKIP LOCKED`, then `free_expired`. Repeats while batches are full. It
-  never queues behind a rush, and locked breaks don't use up the batch.
+- **The sweeper**, every 5 s, up to 500 breaks at a time with `SKIP LOCKED`. It repeats while batches are
+  full, never queues behind a rush, and locked breaks don't use up the batch.
 - **Reclaim on contention:** every hold, preemption and makegood, right after locking its breaks
   (step 2 in 7.2).
 
@@ -407,38 +379,20 @@ It has two callers:
 ### 9.1 Preempting books and confirms at once
 
 `POST /preemptions` (AE or traffic) names a line and its breaks, like a hold, but **commits
-confirmed spots or nothing**. It never creates a held spot: a hold that later expired would have
-destroyed a paid booking for free. Plain holds never bump anyone. A request takes one spot per
-break and can't ask for a bookend position.
-
-With the line and breaks locked and expired holds reclaimed, for each break:
-
-1. **Conflicts first.** Every live spot of the same category from another advertiser must go, **even
-   when the break has room**. If any of them can't be bumped, the request is refused.
-2. **Then room.** Bump the lowest class, then lowest rate, then most recently booked, until the new
-   spot fits.
+confirmed spots or nothing**. Plain holds never bump anyone. A request takes one spot per break and
+can't ask for a bookend position. For each break, every competitor must go, **even when the break has
+room**; then the lowest class, the lowest rate and the most recently booked, until the new spot fits.
 
 A spot can be bumped if it's confirmed, ranks strictly below the new one (`(class_rank,
-rate_cents)`), isn't `fixed` and is outside its notice window. Held spots can't be bumped. If any
-break can't be won, nothing changes: `409 preemption_not_possible`, saying what blocked it.
+rate_cents)`), isn't `fixed` and is outside its notice window. If any break can't be won, nothing
+changes: `409 preemption_not_possible`, saying what blocked it.
 
-**Statement order.** The victims record who bumped them, so the bumping spots must exist first, and
-for a moment two competitors share a break:
-
-```sql
-SET CONSTRAINTS booking.spots_separation DEFERRED;
-INSERT INTO booking.spots …;                         -- the bumping spots, confirmed
-UPDATE booking.spots v                               -- the victims, already locked in id order
-SET status = 'preempted', preempted_at = :now, preempted_by_spot_id = b.id,
-    preempted_by_class_rank = b.class_rank, preempted_by_rate_cents = b.rate_cents
-FROM booking.spots b
-WHERE v.id = ANY(:victims) AND b.id = ANY(:bumpers) AND b.break_id = v.break_id;
-SET CONSTRAINTS booking.spots_separation IMMEDIATE;  -- 23P01 here, not at COMMIT
--- then the guarded update from 7.2 with need = new seconds - freed seconds
-```
-
-It all runs in a savepoint. The snapshot is read from the bumping row in SQL, not from Python, and
-the `CHECK` proves the order on it. `booking.spot.preempted.v1` goes to the outbox for each victim.
+The victims record who bumped them, so the bumping spots are inserted first, with the separation
+constraint deferred until both writes are done. That record is read from the bumping row in SQL, not
+from Python, and the `CHECK` proves the order on it. `booking.spot.preempted.v1` goes to the outbox for
+each victim. The reasons are in
+[preemption and makegoods](../concepts/preemption-and-makegoods.md), the statements in
+[`adapters/`](../src/ad_sales/booking/adapters/README.md).
 
 ### 9.2 Makegoods
 
@@ -455,41 +409,31 @@ answer. It tries at most 5 candidates, each in its own savepoint
 
 ## 10. Events and background work
 
-A booking has to change Postgres **and** tell other systems. Writing to both separately is the
-dual-write problem: a crash in between loses the message, or announces a change that rolled back.
-So the booking transaction writes events to `outbox`, a relay publishes them (at least once), and
-the consumer applies its effect and records the message id in `inbox` in **one transaction**. That
-is **effectively once** for effects in the consumer's own database, which is all the core has.
+The booking transaction writes events to `outbox`, a relay publishes them (at least once), and the
+consumer applies its effect and records the message id in `inbox` in **one transaction**: effectively
+once for effects in the consumer's own database, which is all the core has. The problem this solves is
+in [outbox and inbox](../concepts/outbox-and-inbox.md), the code in
+[`platform/`](../src/ad_sales/platform/README.md).
 
 ### 10.1 Outbox relay
 
-1. Read `WHERE published_at IS NULL ORDER BY id LIMIT 500` in a short transaction, taking no row
-   locks. No id cursor: an event that commits late with a smaller id is still found.
-2. Publish outside any transaction, in batches of 10, at most 8 in flight.
-3. `UPDATE outbox SET published_at = now() WHERE id = ANY(:sent)`.
+It reads up to 500 unpublished events by id, without a cursor and without row locks, publishes them
+outside any transaction in batches of 10 with at most 8 in flight, and then marks them. A crash before
+the marking re-sends; the inbox removes the duplicate.
 
-A crash between 2 and 3 re-sends; the inbox removes the duplicate. The publisher is a port with an
-ElasticMQ adapter (SQS-compatible, no account). The adapter knows which queue wants which event type;
-a type without a subscriber counts as published. If the queue refuses anything, the loop fails, shows
-up in its age metric and slows down, up to 30 s between tries.
+The publisher is a port with an ElasticMQ adapter (SQS-compatible, no account). The adapter knows which
+queue wants which event type; a type without a subscriber counts as published. If the queue refuses
+anything, the loop fails, shows up in its age metric and slows down, up to 30 s between tries.
 
 ### 10.2 Consumer and inbox
 
-One consumer runner; one consumer, `makegood_planner`, on `booking.spot.preempted.v1`:
-
-```
-receive → begin → INSERT INTO inbox … ON CONFLICT DO NOTHING
-  0 rows → duplicate: commit, delete the message
-  else   → apply the effect, commit, delete the message
-error → rollback; retryable     → redelivered after a jittered backoff, DLQ after 5 receives
-                  not retryable → straight to the DLQ
-```
+One consumer runner; one consumer, `makegood_planner`, on `booking.spot.preempted.v1`. A retryable
+error is redelivered after a jittered backoff and goes to the DLQ after 5 receives; any other error,
+also one of a type we don't know, goes straight there.
 
 A handler takes one message at a time, so its time limit (10 s) really is shorter than the visibility
-timeout (30 s). An error of a type we don't know counts as not retryable.
-
-The planner re-reads the spot instead of trusting message order. If an offer already exists (made by
-hand meanwhile), it does nothing; the one-open-offer index is its second guard.
+timeout (30 s). The planner re-reads the spot instead of trusting message order. If an offer already
+exists (made by hand meanwhile), it does nothing; the one-open-offer index is its second guard.
 
 ### 10.3 Periodic loops
 
@@ -590,12 +534,12 @@ One more alert uses OpenTelemetry's own HTTP metric: any `500`.
 
 ```
 src/ad_sales/
-  platform/      config, db, loops, outbox, inbox, idempotency, http, telemetry. Knows no module.
+  platform/      config, db, loops, outbox relay, queue, consumer runner, http, telemetry. Knows no module.
   booking/
     public.py    the interface other modules may use: service Protocol, DTOs, event models
     domain/      entities, preemption and separation policy, errors
     services/    use cases; ports.py
-    adapters/    repositories, publisher
+    adapters/    the SQL: locks, writes, inbox, idempotency keys, reads
     api/  loops/  consumers/
     wiring.py    builds the module
   intake/        phase 2 of the wider project; an empty package for now
