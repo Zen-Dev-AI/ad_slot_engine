@@ -41,7 +41,8 @@ shared factory (psycopg's async mode doesn't work with Windows' default loop).
   `loops/`, `consumers/`, `wiring.py`.
 - `src/ad_sales/intake`: empty until the wider project's phase 2. Uses only `booking.public` or
   booking events.
-- `src/ad_sales/entrypoints`: API app factory, worker, CLI (`ads`). Thin.
+- `src/ad_sales/entrypoints`: API app factory, worker, CLI (`ads`). Thin. `demo.py` and `demo.html`
+  are a page at `/demo`, only when `ADS_ENV=dev`: one file, no build step, a client of the public API.
 - `migrations/`: Alembic. `bench/`: contention benchmark. `loadtest/`: k6 scenarios, drills
   and raw results. `docs/`: design, plan,
   results, postmortems, generated OpenAPI and event schemas.

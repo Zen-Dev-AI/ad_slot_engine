@@ -128,6 +128,13 @@ pinned at bootstrap after checking current docs.
 - **Done:** a 5-minute walkthrough rehearsed; every number links to a committed result. **The
   project is done.**
 
+### Added after phase 6: a demo page
+
+- **Built:** one static page at `/demo`, only in development, that uses the public API: hold, confirm,
+  bump, answer the makegood offer, and 100 buyers at the same moment. That burst starts on the server,
+  because a browser opens about 6 connections at a time.
+- **Tests:** the page doesn't exist outside development; a rush fills the break and no more.
+
 ### Optional extras, in order ([later.md](later.md))
 
 1. **Redis caching and the read replica:** faster browsing that can't cause an oversell.

@@ -7,6 +7,7 @@ import structlog
 from fastapi import FastAPI
 
 from ad_sales.booking import wiring
+from ad_sales.entrypoints import demo
 from ad_sales.platform import health
 from ad_sales.platform.config import Settings, get_settings
 from ad_sales.platform.db import create_engine
@@ -52,6 +53,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.include_router(health.router)
     wiring.install_api(app)
+    if settings.env == "dev":
+        demo.install(app)
     telemetry.instrument_app(app)
     app.add_middleware(BodySizeLimitMiddleware, limit=settings.max_body_bytes)
     # Added last, so it runs first: every log line has the request ID.

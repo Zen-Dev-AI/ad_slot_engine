@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commercial breaks: booking demo</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f3f4f1, #15181a);
+    --panel: light-dark(#ffffff, #1e2225);
+    --ink: light-dark(#1b2023, #e8eae6);
+    --muted: light-dark(#5c6569, #9ba4a6);
+    --line: light-dark(#d5d9d4, #353b3e);
+    --track: light-dark(#e6e9e4, #2b3033);
+    --other: light-dark(#a3abad, #687175);
+    --accent: light-dark(#1b2023, #e8eae6);
+    --on-accent: light-dark(#ffffff, #15181a);
+    --good: light-dark(#12734d, #55c795);
+    --bad: light-dark(#ad3221, #f0907f);
+    --b0: light-dark(#2a6fc9, #5c9bea);
+    --b1: light-dark(#d9622b, #ee8a58);
+    --b2: light-dark(#15906a, #3dbb92);
+    --b3: light-dark(#7a45b8, #b088e6);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end;
+    padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { margin-right: auto; align-self: center; }
+  label { display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
+  select, input, button { font: inherit; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; min-height: 36px; }
+  button { cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--ink); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.main { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--b0); outline-offset: 2px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px;
+    padding: 20px 24px; align-items: start; }
+  @media (max-width: 960px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    main > :last-child { order: -1; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px; margin-bottom: 16px; }
+  #grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 1250px) { #grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .break { display: grid; gap: 6px; text-align: left; padding: 10px; border-radius: 8px; }
+  .break[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .break .top { display: flex; justify-content: space-between; gap: 6px; }
+  .break .left { font-size: 13px; color: var(--muted); }
+  .break.full .left { color: var(--bad); }
+  .bar { display: flex; gap: 2px; height: 14px; background: var(--track);
+    border-radius: 3px; overflow: hidden; }
+  .bar.big { height: 26px; margin: 10px 0 6px; }
+  .bar span { background: var(--c); }
+  .bar .held { background: repeating-linear-gradient(135deg, var(--c) 0 4px,
+    color-mix(in srgb, var(--c) 40%, var(--panel)) 4px 8px); }
+  .key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; font-size: 13px;
+    color: var(--muted); }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px;
+    background: var(--c); margin-right: 6px; }
+  .buyers { display: grid; gap: 6px; margin: 0 0 12px; border: 0; padding: 0; }
+  .buyers label { display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+    border: 1px solid var(--line); border-radius: 6px; font-size: 14px; color: var(--ink);
+    cursor: pointer; }
+  .buyers label:has(:checked) { border-color: var(--ink); }
+  .buyers input { min-height: 0; margin: 0; }
+  .buyers .price { margin-left: auto; color: var(--muted); white-space: nowrap; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .items { list-style: none; margin: 0; padding: 0; }
+  .items li { padding: 10px 0; border-top: 1px solid var(--line); }
+  .items li:first-child { border-top: 0; padding-top: 2px; }
+  .items .row { margin-top: 6px; }
+  #log { max-height: 340px; overflow: auto; }
+  #log li { display: grid; grid-template-columns: 62px 1fr auto; gap: 8px; padding: 6px 0;
+    font-size: 14px; }
+  .good { color: var(--good); } .bad { color: var(--bad); }
+  .crowd { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; margin: 10px 0; }
+  .crowd i { aspect-ratio: 1; border-radius: 2px; background: var(--track); }
+  .crowd .ok { background: var(--good); }
+  .crowd .separation_conflict { background: var(--b1); }
+  .crowd .break_full { background: var(--other); }
+  .crowd .failed { background: var(--bad); }
+  #problem { padding: 12px 24px; background: var(--bad); color: var(--bg); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Commercial breaks</h1>
+  <label>Station <select id="station"></select></label>
+  <label>Part of the day <select id="daypart"></select></label>
+  <label>Broadcast day <input id="day" type="date"></label>
+</header>
+<div id="problem" role="alert" hidden></div>
+<main>
+  <div>
+    <section class="panel" aria-label="Breaks">
+      <div id="grid"></div>
+      <div class="key" id="key"></div>
+    </section>
+    <section class="panel" id="rush" hidden aria-live="polite"></section>
+    <section class="panel">
+      <h2>What happened</h2>
+      <ul class="items" id="log"><li><span></span><span class="muted">Hold 30 seconds in a break to start.</span></li></ul>
+    </section>
+  </div>
+  <div>
+    <section class="panel" id="buy" aria-label="Selected break"></section>
+    <section class="panel" id="bumped" aria-label="Bumped buyers" hidden></section>
+  </div>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const API = "/v1/booking";
+// Development keys, made by `just seed`. They exist nowhere else.
+const KEYS = { ae: "dev-ae-key", traffic: "dev-traffic-key" };
+
+const BUYERS = [
+  { name: 0, category: "Auto dealers", cls: "IP", rate: 10000 },
+  { name: 1, category: "Auto dealers", cls: "IP", rate: 10000 },
+  { name: 2, category: "Law firms", cls: "IP", rate: 15000 },
+  { name: 3, category: "Auto dealers", cls: "P1", rate: 50000 },
+];
+const REFUSED = {
+  break_full: "the break is full",
+  separation_conflict: "a competitor is already in this break",
+  preemption_not_possible: "nothing in this break can be bumped for it",
+  break_aired: "the break has already aired",
+  hold_expired: "the hold has expired",
+  invalid_state: "it has changed in the meantime",
+  offer_exists: "there is already an offer",
+  lock_timeout: "too many buyers at once, try again",
+  dependency_unavailable: "the database didn't answer, try again",
+};
+
+const state = {
+  ref: {}, buyers: [], breaks: [], spots: [], holds: new Map(), offers: new Map(),
+  selected: null, buyer: 0, busy: false, view: 0,
+};
+
+// --- helpers ---------------------------------------------------------------
+
+function h(tag, props = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "style") el.style.cssText = v;
+    else if (v === true) el.setAttribute(k, "");
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  el.append(...children.filter((c) => c != null && c !== false));
+  return el;
+}
+
+class Refusal extends Error {
+  constructor(status, body) { super(body.detail || `HTTP ${status}`); this.code = body.code; }
+}
+
+async function call(method, path, { body, role = "ae", key } = {}) {
+  const headers = { Authorization: `Bearer ${KEYS[role]}` };
+  if (method === "POST") {
+    headers["Idempotency-Key"] = key || crypto.randomUUID();
+    if (body) headers["Content-Type"] = "application/json";
+  }
+  const response = await fetch(path, { method, headers, body: body && JSON.stringify(body) });
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Refusal(response.status, answer);
+  return answer;
+}
+const get = (path) => call("GET", API + path);
+const post = (path, options) => call("POST", API + path, options);
+
+const station = () => state.ref.stations.find((s) => s.id === $("station").value);
+function when(iso, withDay = false) {
+  return new Intl.DateTimeFormat("en-US", {
+    hour: "numeric", minute: "2-digit", timeZone: station().time_zone,
+    ...(withDay && { weekday: "short", month: "short", day: "numeric" }),
+  }).format(new Date(iso));
+}
+const money = (cents) => `$${(cents / 100).toLocaleString("en-US")}`;
+const titled = (code) => code.toLowerCase().replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+const live = (s) => s.status === "held" || s.status === "confirmed";
+const buyerOf = (spot) => state.buyers.find((b) => b.line === spot.order_line_id);
+const selected = () => state.breaks.find((b) => b.break_id === state.selected);
+
+function log(text, tone = "", ms = null) {
+  const list = $("log");
+  if (!list.dataset.used) { list.replaceChildren(); list.dataset.used = "1"; }
+  list.prepend(h("li", {},
+    h("span", { class: "muted num" }, new Date().toLocaleTimeString("en-GB")),
+    h("span", { class: tone }, text),
+    h("span", { class: "muted num" }, ms == null ? "" : `${ms} ms`)));
+}
+
+/** Runs one click: reports the answer in the log, then reads everything again. */
+async function act(work, refusedText) {
+  if (state.busy) return;
+  state.busy = true; drawBuy(); drawBumped();
+  const start = performance.now();
+  try {
+    const text = await work();
+    log(text, "good", Math.round(performance.now() - start));
+  } catch (error) {
+    const why = REFUSED[error.code] || error.message;
+    log(`${refusedText}: ${why}.`, "bad", Math.round(performance.now() - start));
+  }
+  state.busy = false;
+  await refresh();
+}
+
+// --- loading ---------------------------------------------------------------
+
+async function start() {
+  const [stations, dayparts, classes, categories, advertisers] = await Promise.all(
+    ["/stations", "/dayparts", "/classes-of-time", "/product-categories", "/advertisers"].map(get));
+  Object.assign(state.ref, { stations, dayparts, classes, categories, advertisers });
+  $("station").replaceChildren(...stations.map((s) => h("option", { value: s.id }, s.call_sign)));
+  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  Object.assign($("day"), { min: day(0), max: day(350), value: day(2) });
+  fillDayparts("PRIME");
+  $("station").onchange = () => {
+    const code = state.ref.dayparts.find((d) => d.id === $("daypart").value).code;
+    fillDayparts(code); open();
+  };
+  $("daypart").onchange = () => open();
+  $("day").onchange = () => $("day").value && open();
+  await open();
+  setInterval(() => document.hidden || state.busy || refresh(), 3000);
+  setInterval(tick, 500);
+}
+
+function fillDayparts(code) {
+  const own = state.ref.dayparts.filter((d) => d.station_id === $("station").value);
+  $("daypart").replaceChildren(...own.map((d) =>
+    h("option", { value: d.id, selected: d.code === code }, titled(d.code))));
+}
+
+/** Shows another station, daypart or day. */
+async function open(breakId = null) {
+  state.view += 1;
+  const view = state.view;
+  Object.assign(state, { breaks: [], spots: [], selected: breakId });
+  $("rush").hidden = true;
+  try {
+    const buyers = await loadBuyers($("daypart").value);
+    if (view !== state.view) return;
+    state.buyers = buyers;
+  } catch (error) { return fail(error); }
+  drawKey();
+  await refresh();
+}
+
+/** The four buyers' order lines. The keys make a reload find the same ones for a day. */
+function loadBuyers(daypart) {
+  const { advertisers, categories, classes } = state.ref;
+  const today = new Date().toISOString().slice(0, 10);
+  return Promise.all(BUYERS.map(async (b, i) => {
+    const advertiser = advertisers[b.name];
+    const cls = classes.find((c) => c.station_id === $("station").value && c.code === b.cls);
+    const key = `demo-buyer-${today}-${daypart}-${i}`;
+    const order = await post("/orders", { key: `${key}-order`, body: {
+      advertiser_id: advertiser.id, agency: "Demo",
+      product_category_id: categories.find((c) => c.name === b.category).id } });
+    const line = await post(`/orders/${order.id}/lines`, { key: `${key}-line`, body: {
+      daypart_id: daypart, class_id: cls.id, flight_start: "2020-01-01", flight_end: "2100-01-01",
+      length_seconds: 30, spots_per_week: 1000, rate_cents: b.rate } });
+    return { ...b, i, name: advertiser.name, line: line.id, color: `var(--b${i})` };
+  }));
+}
+
+async function allPages(path) {
+  const items = [];
+  let cursor = null;
+  do {
+    const page = await get(`${path}&limit=200${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`);
+    items.push(...page.items);
+    cursor = page.next_cursor;
+  } while (cursor);
+  return items;
+}
+
+async function refresh() {
+  const view = state.view;
+  const day = $("day").value;
+  // A broadcast day crosses midnight, in the station's time zone: read around it.
+  const from = new Date(Date.parse(day) - 864e5).toISOString();
+  const to = new Date(Date.parse(day) + 3 * 864e5).toISOString();
+  try {
+    const [avails, ...spots] = await Promise.all([
+      get(`/avails?${new URLSearchParams({ daypart_id: $("daypart").value, from, to })}`),
+      ...state.buyers.map((b) => allPages(`/spots?order_line_id=${b.line}`)),
+    ]);
+    const mine = spots.flat();
+    const unknown = new Set(mine.filter((s) => s.status === "held" && !state.holds.has(s.hold_id))
+      .map((s) => s.hold_id));
+    const holds = await Promise.all([...unknown].map((id) => get(`/holds/${id}`)));
+    const waiting = mine.some((s) => s.status === "preempted");
+    const offers = waiting ? await allPages("/makegood-offers?status=offered") : [];
+    if (view !== state.view) return;
+    holds.forEach((hold) => state.holds.set(hold.id, hold));
+    state.offers = new Map(offers.map((o) => [o.preempted_spot_id, o]));
+    state.spots = mine;
+    state.breaks = avails.filter((a) => a.broadcast_date === day);
+    if (!selected()) state.selected = state.breaks[0]?.break_id ?? null;
+    $("problem").hidden = true;
+  } catch (error) { return fail(error); }
+  drawGrid(); drawBuy(); drawBumped();
+}
+
+function fail(error) {
+  const hint = error.code === "unauthenticated" || !state.ref.stations?.length
+    ? "Is the database seeded? Run `just seed`." : "Trying again.";
+  $("problem").textContent = `The booking API can't be reached or refused: ${error.message}. ${hint}`;
+  $("problem").hidden = false;
+}
+
+// --- drawing ---------------------------------------------------------------
+
+function bar(b, big) {
+  const own = state.spots.filter((s) => s.break_id === b.break_id && live(s));
+  const seconds = own.reduce((sum, s) => sum + s.length_seconds, 0);
+  const others = Math.max(0, b.capacity_seconds - b.remaining_seconds - seconds);
+  const part = (sec, color, held) => h("span", { class: held ? "held" : "",
+    style: `--c:${color};width:${(100 * sec) / b.capacity_seconds}%` });
+  return h("div", { class: `bar${big ? " big" : ""}`, "aria-hidden": "true" },
+    ...own.map((s) => part(s.length_seconds, buyerOf(s).color, s.status === "held")),
+    others > 0 && part(others, "var(--other)", false));
+}
+
+function drawGrid() {
+  const grid = $("grid");
+  const ids = state.breaks.map((b) => b.break_id).join();
+  if (grid.dataset.ids !== ids) {
+    grid.dataset.ids = ids;
+    grid.replaceChildren(...state.breaks.map((b) => h("button", { class: "break",
+      "data-id": b.break_id, onclick: () => { state.selected = b.break_id; drawGrid(); drawBuy(); } })));
+    if (!state.breaks.length) grid.append(h("p", { class: "muted" }, "No breaks on this day. Pick a later one."));
+  }
+  for (const b of state.breaks) {
+    const card = grid.querySelector(`[data-id="${b.break_id}"]`);
+    card.classList.toggle("full", b.remaining_seconds === 0);
+    card.setAttribute("aria-pressed", b.break_id === state.selected);
+    card.replaceChildren(
+      h("span", { class: "top num" }, h("strong", {}, when(b.airs_at))),
+      bar(b),
+      h("span", { class: "left num" }, b.remaining_seconds ? `${b.remaining_seconds} s left` : "Full"));
+  }
+}
+
+function drawKey() {
+  const dot = (color) => h("span", { class: "dot", style: `--c:${color}` });
+  $("key").replaceChildren(
+    ...state.buyers.map((b) => h("span", {}, dot(b.color), b.name)),
+    h("span", {}, dot("var(--other)"), "Other buyers, held or confirmed"),
+    h("span", {}, "Striped: held, not confirmed yet"));
+}
+
+let drawnBuy = "";
+function drawBuy() {
+  const b = selected();
+  $("buy").hidden = !b;
+  if (!b) return;
+  const spots = state.spots.filter((s) => s.break_id === b.break_id && live(s));
+  // Drawn again only when something changed, so focus isn't lost every 3 s.
+  const now = JSON.stringify([b, spots, state.buyer, state.busy, [...state.holds.keys()],
+    state.buyers.map((x) => x.line)]);
+  if (now === drawnBuy) return;
+  drawnBuy = now;
+  const buyer = state.buyers[state.buyer];
+  const place = when(b.airs_at);
+  const focus = document.activeElement?.dataset?.focus;
+  $("buy").replaceChildren(
+    h("h2", {}, `${when(b.airs_at, true)}, ${b.program}`),
+    bar(b, true),
+    h("p", { class: "muted num" }, `${b.remaining_seconds} of ${b.capacity_seconds} seconds left`),
+    h("fieldset", { class: "buyers", "aria-label": "Buyer" }, ...state.buyers.map((x) => h("label", {},
+      h("input", { type: "radio", name: "buyer", checked: x.i === state.buyer,
+        "data-focus": `buyer${x.i}`, onchange: () => { state.buyer = x.i; drawBuy(); } }),
+      h("span", {}, h("span", { class: "dot", style: `--c:${x.color}` }), `${x.name}, ${x.category.toLowerCase()}`),
+      h("span", { class: "price num" }, `${x.cls === "P1" ? "premium " : ""}${money(x.rate)}`)))),
+    h("div", { class: "row" },
+      h("button", { class: "main", disabled: state.busy, "data-focus": "hold",
+        onclick: () => act(async () => {
+          const hold = await post("/holds", { body: { order_line_id: buyer.line,
+            spots: [{ break_id: b.break_id }], ttl_seconds: 60 } });
+          state.holds.set(hold.id, hold);
+          return `${buyer.name} holds 30 seconds at ${place}, for 60 seconds.`;
+        }, `${buyer.name} can't hold ${place}`) }, "Hold 30 seconds"),
+      h("button", { disabled: state.busy, "data-focus": "bump",
+        onclick: () => act(async () => {
+          const done = await post("/preemptions", { role: "traffic",
+            body: { order_line_id: buyer.line, break_ids: [b.break_id] } });
+          const names = done.preempted.map((s) => buyerOf(s)?.name ?? "another buyer");
+          return names.length
+            ? `${buyer.name} is booked at ${place} and bumped ${names.join(" and ")}.`
+            : `${buyer.name} is booked at ${place}. There was room, so nobody was bumped.`;
+        }, `${buyer.name} can't bump anyone at ${place}`) }, "Bump a cheaper spot"),
+      h("button", { disabled: state.busy || b.remaining_seconds < 30, "data-focus": "rush",
+        onclick: () => runRush(b) }, "Send 100 buyers at once")),
+    h("ul", { class: "items", style: "margin-top:16px", hidden: !spots.length }, ...spots.map(spotItem)));
+  if (focus) $("buy").querySelector(`[data-focus="${focus}"]`)?.focus();
+  tick();
+}
+
+function spotItem(s) {
+  const b = buyerOf(s);
+  const hold = state.holds.get(s.hold_id);
+  const small = (text, onclick) => h("button", { disabled: state.busy, onclick }, text);
+  const title = [h("span", { class: "dot", style: `--c:${b.color}` }), `${b.name}: `];
+  if (s.status === "held" && hold?.purpose === "makegood") {
+    return h("li", {}, ...title, "held for a makegood offer");
+  }
+  if (s.status === "held") {
+    return h("li", {}, ...title, h("span", { class: "num", "data-until": hold?.expires_at }, "held"),
+      h("div", { class: "row" },
+        small("Confirm", () => act(async () => {
+          await post(`/holds/${s.hold_id}/confirm`);
+          return `${b.name} confirmed the spot at ${when(s.airs_at)}.`;
+        }, `${b.name} can't confirm`)),
+        small("Release", () => act(async () => {
+          await post(`/holds/${s.hold_id}/release`);
+          return `${b.name} gave back 30 seconds at ${when(s.airs_at)}.`;
+        }, `${b.name} can't release`))));
+  }
+  return h("li", {}, ...title, `confirmed at ${money(s.rate_cents)}`,
+    h("div", { class: "row" }, small("Cancel the spot", () => act(async () => {
+      await post(`/spots/${s.id}/cancel`);
+      return `${b.name} cancelled the spot at ${when(s.airs_at)}.`;
+    }, `${b.name} can't cancel`))));
+}
+
+let drawnBumped = "";
+const firstSeen = new Map();
+function drawBumped() {
+  const bumped = state.spots.filter((s) => s.status === "preempted" || s.status === "made_good").reverse();
+  $("bumped").hidden = !bumped.length;
+  const slow = (s) => {
+    if (!firstSeen.has(s.id)) firstSeen.set(s.id, Date.now());
+    return !state.offers.has(s.id) && Date.now() - firstSeen.get(s.id) > 9000;
+  };
+  const now = JSON.stringify([bumped.map((s) => [s, slow(s)]), [...state.offers], state.busy]);
+  if (now === drawnBumped) return;
+  drawnBumped = now;
+  const small = (text, onclick) => h("button", { disabled: state.busy, onclick }, text);
+  $("bumped").replaceChildren(h("h2", {}, "Bumped buyers"), h("ul", { class: "items" }, ...bumped.map((s) => {
+    const b = buyerOf(s);
+    const offer = state.offers.get(s.id);
+    const title = [h("span", { class: "dot", style: `--c:${b.color}` }), `${b.name} lost ${when(s.airs_at, true)}. `];
+    if (s.status === "made_good") return h("li", {}, ...title, h("span", { class: "good" }, "Replaced."));
+    if (!offer) {
+      return h("li", {}, ...title, h("span", { class: "muted" }, slow(s)
+        ? "No open offer. Without `just worker` running, none will come."
+        : "Looking for a replacement."));
+    }
+    const spot = offer.hold.spots[0];
+    const answer = (verb, text) => () => act(async () => {
+      await post(`/makegood-offers/${offer.id}/${verb}`);
+      return `${b.name} ${text} ${when(spot.airs_at, true)}.`;
+    }, `${b.name} can't answer the offer`);
+    return h("li", {}, ...title, h("strong", {}, `Offered instead: ${when(spot.airs_at, true)}.`),
+      h("div", { class: "row" },
+        small("Accept", answer("accept", "accepted the replacement on")),
+        small("Reject", answer("reject", "rejected the replacement on")),
+        small("Show the break", () => showSpot(spot))));
+  })));
+}
+
+async function showSpot(spot) {
+  // The broadcast day starts at 5:00, so a 1:30 airing belongs to the day before.
+  const start = Number(station().broadcast_day_start.slice(0, 2));
+  const shifted = new Date(Date.parse(spot.airs_at) - start * 36e5);
+  $("day").value = new Intl.DateTimeFormat("en-CA", { timeZone: station().time_zone }).format(shifted);
+  await open(spot.break_id);
+}
+
+async function runRush(b) {
+  const cls = state.ref.classes.find((c) => c.station_id === $("station").value && c.code === "IP");
+  const room = Math.floor(b.remaining_seconds / 30);
+  const box = $("rush");
+  box.hidden = false;
+  box.replaceChildren(h("h2", {}, `100 buyers want 30 seconds at ${when(b.airs_at)}`),
+    h("div", { class: "crowd" }, ...Array.from({ length: 100 }, () => h("i"))));
+  await act(async () => {
+    const result = await call("POST", "/demo/rush", { body: { break_id: b.break_id,
+      daypart_id: $("daypart").value, class_id: cls.id } });
+    const count = (code) => result.answers.filter((a) => a.outcome === code).length;
+    const won = result.answers.filter((a) => a.outcome === "ok");
+    const failed = 100 - won.length - count("break_full") - count("separation_conflict");
+    const known = ["ok", "break_full", "separation_conflict"];
+    const dot = (color) => h("span", { class: "dot", style: `--c:${color}` });
+    box.replaceChildren(
+      h("h2", {}, `Room for ${room}, 100 buyers, ${won.length} got a spot`),
+      h("div", { class: "crowd", "aria-hidden": "true" }, ...result.answers.map((a) =>
+        h("i", { class: known.includes(a.outcome) ? a.outcome : "failed",
+          title: `${a.advertiser}, ${a.category}: ${REFUSED[a.outcome] ?? "got a spot"} (${a.ms} ms)` }))),
+      h("p", { class: "key" }, ...[
+        h("span", {}, dot("var(--good)"), `${won.length} got a spot`),
+        h("span", {}, dot("var(--other)"), `${count("break_full")} refused, full`),
+        count("separation_conflict") > 0 && h("span", {}, dot("var(--b1)"), `${count("separation_conflict")} refused, competitor in the break`),
+        failed > 0 && h("span", {}, dot("var(--bad)"), `${failed} failed, can try again`)].filter(Boolean)),
+      h("p", { style: "margin:12px 0 0" }, `Everyone had an answer within ${result.ms} ms. In: `
+        + `${won.map((a) => `${a.advertiser} (${a.category.toLowerCase()})`).join(", ")}. `
+        + "These holds end after 60 seconds."));
+    return `100 buyers asked at once: ${won.length} got a spot, with room for ${room}.`;
+  }, "The rush didn't finish");
+}
+
+/** Countdowns. The page's clock only shows the time left; the database decides. */
+function tick() {
+  for (const el of document.querySelectorAll("[data-until]")) {
+    const left = Math.ceil((Date.parse(el.dataset.until) - Date.now()) / 1000);
+    el.textContent = left > 0 ? `held, ${left} s left` : "hold expired";
+  }
+}
+
+start().catch(fail);
+</script>
+</body>
+</html>
