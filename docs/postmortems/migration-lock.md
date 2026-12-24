@@ -34,7 +34,9 @@ but the code didn't have one.
   halfway would have left a revision applied but not recorded.
 - Squawk checks the SQL of every migration in `just check`.
 
-**Kept from it.** `test_a_migration_waits_for_a_report_without_blocking_bookings`.
+**Kept from it.** `test_a_migration_waits_for_a_report_without_blocking_bookings`. It checks the retry.
+`test_a_migration_gives_up_well_before_a_booking` checks the length of the timeout: at most half of what a
+booking waits.
 
 **Still true.** Bookings do wait, up to half a second per try. And a transaction that stays open for longer
 than all the tries together stops the migration, on purpose: then someone should look at that transaction.

@@ -59,6 +59,9 @@ line-length = 88
 target-version = "py314"
 src = ["src", "tests"]
 
+[tool.ruff.format]
+exclude = ["*.md"] # the snippets there are quotes of the code (tests/unit/test_snippets.py)
+
 [tool.ruff.lint]
 select = [
     "E", "W", "F", "I", "B", "UP", "SIM", "C4", "RUF", "N", "S", "ASYNC",

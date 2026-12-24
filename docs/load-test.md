@@ -1,5 +1,7 @@
 # Load test results
 
+How the tests are built: [`loadtest/`](../loadtest/README.md).
+
 _Measured 2026-12-23 on one laptop: Windows 11, Docker Desktop with 12 CPUs and 24 GB. The app runs
 in the Compose stack with fixed limits: one CPU per API process, 4 CPUs and 2 GB for Postgres 18
 (default settings, `fsync` on), 262,080 breaks. k6 runs on the same machine._
