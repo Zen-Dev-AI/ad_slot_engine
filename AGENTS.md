@@ -4,20 +4,24 @@ Rules for working in this repo (people and coding agents). The design is
 [docs/design.md](docs/design.md), the phases are [docs/plan.md](docs/plan.md). Anything in
 [docs/later.md](docs/later.md) is out of scope: don't build it unasked.
 
-**Status:** phase 1 (bootstrap). The booking package is empty modules, so the import contracts
-already bind; phase 2 fills them.
+**Status:** see the table at the end of [docs/plan.md](docs/plan.md).
 
 ## Commands
 
 ```sh
 just setup            # uv sync, pre-commit install
-just up               # Postgres (5435) and Grafana (http://localhost:3010) in Docker
-just migrate          # alembic upgrade head
+just up               # Postgres (5435), ElasticMQ (9334), Grafana (http://localhost:3010)
+just migrate          # ads migrate: to the newest revision
 just dev              # API on http://localhost:8010 with reload
-just worker           # the worker: idle until phase 2
+just worker           # the worker: periodic loops and the event consumer
+just seed             # 5 stations, 52 weeks of breaks, development API keys
+just docs             # regenerate docs/openapi.json and docs/events; a test fails when stale
+just load up          # the load-test stack, apart from development; then: just load all | down
+just drill guard      # break it on purpose: guard, deadlock, storm, migration
+just bench            # locking options A-D, then row lock vs conditional update in pgbench
 just test             # unit tests (no Docker)
 just test-all         # unit + integration (testcontainers) + coverage threshold
-just lint             # Ruff format check + lint, ty, import-linter
+just lint             # Ruff format check + lint, ty, import-linter, Squawk on the migrations
 just fix              # apply Ruff's fixes and formatting
 just check            # lint + test-all: everything CI runs
 docker compose --profile app up -d --build --wait   # the whole app in Linux containers
@@ -38,7 +42,8 @@ shared factory (psycopg's async mode doesn't work with Windows' default loop).
 - `src/ad_sales/intake`: empty until the wider project's phase 2. Uses only `booking.public` or
   booking events.
 - `src/ad_sales/entrypoints`: API app factory, worker, CLI (`ads`). Thin.
-- `migrations/`: Alembic. `bench/`: contention benchmark. `loadtest/`: k6. `docs/`: design, plan,
+- `migrations/`: Alembic. `bench/`: contention benchmark. `loadtest/`: k6 scenarios, drills
+  and raw results. `docs/`: design, plan,
   results, postmortems, generated OpenAPI and event schemas.
 
 ## Rules
@@ -67,8 +72,10 @@ shared factory (psycopg's async mode doesn't work with Windows' default loop).
 - **Config** comes from `ADS_*` variables through `Settings` only, with related values validated
   together. Compose sets process counts and endpoints, never pool sizes.
 - **Metrics:** gauges are set for every label value on each collection, 0 when empty.
-- **Schema changes** go through Alembic with a `lock_timeout`, safe for a busy table
-  (`CONCURRENTLY`, `NOT VALID` then `VALIDATE`, expand then contract).
+- **Schema changes** go through `ads migrate`, which gives up on a table lock after 500 ms and
+  tries again. Keep them safe for a busy table (`CONCURRENTLY` alone in its revision, `NOT VALID`
+  then `VALIDATE`, expand then contract); Squawk checks the SQL. Never raise `LOCK_TIMEOUT` near
+  the bookings' own 2 s.
 - Log with structlog, as events with fields: `log.info("hold_placed", hold_id=...)`.
 - **Docs are claims.** If code and docs disagree, fix one of them in the same change. Load-test,
   benchmark and chaos results are committed raw, or the doc says they're local only.

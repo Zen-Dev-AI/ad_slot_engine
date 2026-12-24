@@ -1,0 +1,10 @@
+pg_version = "18.0"
+# Postgres runs a revision in one transaction unless it asks not to.
+assume_in_transaction = true
+excluded_rules = [
+    "require-lock-timeout",        # migrations/env.py sets it for every migration
+    "require-statement-timeout",   # a slow VALIDATE or CONCURRENTLY is fine
+    "prefer-bigint-over-int",      # the ints are seconds in a break and ranks
+    "transaction-nesting",         # Alembic's autocommit_block ends its transaction
+    "ban-uncommitted-transaction", # and starts a new one
+]

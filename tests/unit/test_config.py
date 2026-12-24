@@ -5,7 +5,7 @@ from ad_sales.platform.config import Settings
 
 
 def test_defaults_match_the_budget_in_the_design() -> None:
-    assert Settings().max_connections_used == 57
+    assert Settings().max_connections_used == 61
 
 
 def test_reads_prefixed_environment_variables(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -14,14 +14,14 @@ def test_reads_prefixed_environment_variables(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_connection_budget_fits_exactly() -> None:
-    # 57 used + 3 reserved + 10 headroom
-    assert Settings(db_max_connections=70)
+    # 61 used + 3 reserved + 10 headroom
+    assert Settings(db_max_connections=74)
 
 
 @pytest.mark.parametrize(
     "overrides",
     [
-        {"db_max_connections": 69},
+        {"db_max_connections": 73},
         {"api_processes": 8},
         {"api_max_overflow": 20},
         {"worker_processes": 20},
@@ -54,3 +54,17 @@ def test_database_password_stays_out_of_repr() -> None:
         {"database_url": "postgresql+psycopg://ads:hunter2@db/ads"}
     )
     assert "hunter2" not in repr(settings)
+
+
+@pytest.mark.parametrize(
+    ("overrides", "message"),
+    [
+        ({"consumer_time_limit_s": 30}, "consumer_time_limit"),
+        ({"inbox_retention_days": 13}, "inbox_retention"),
+    ],
+)
+def test_refuses_queue_settings_that_could_repeat_a_message(
+    overrides: dict[str, int], message: str
+) -> None:
+    with pytest.raises(ValidationError, match=message):
+        Settings.model_validate(overrides)

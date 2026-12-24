@@ -1,10 +1,12 @@
 import pytest
+from alembic import command
 from asgi_lifespan import LifespanManager
 from httpx import ASGITransport, AsyncClient
 from testcontainers.community.postgres import PostgresContainer
 
 from ad_sales.entrypoints.api import create_app
 from ad_sales.platform.config import Settings
+from tests.integration.conftest import alembic_config
 
 pytestmark = pytest.mark.anyio
 
@@ -12,6 +14,7 @@ pytestmark = pytest.mark.anyio
 async def test_readyz_follows_postgres_and_healthz_does_not() -> None:
     # Its own container, because the test stops it.
     with PostgresContainer("postgres:18", driver="psycopg") as postgres:
+        command.upgrade(alembic_config(postgres.get_connection_url()), "head")
         app = create_app(
             Settings.model_validate(
                 {"env": "test", "database_url": postgres.get_connection_url()}

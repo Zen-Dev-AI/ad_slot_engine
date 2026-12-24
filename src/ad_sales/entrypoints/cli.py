@@ -4,9 +4,9 @@ from typing import Annotated
 
 import typer
 import uvicorn
-from alembic import command
 from alembic.config import Config
 
+from ad_sales.entrypoints import generated, migrations, seeding
 from ad_sales.entrypoints import worker as worker_process
 from ad_sales.platform.config import get_settings
 from ad_sales.platform.logs import configure_logging
@@ -47,7 +47,24 @@ def migrate() -> None:
     """Upgrade the database to the newest migration (run from the repo root)."""
     settings = get_settings()
     configure_logging(level=settings.log_level, json=settings.log_json)
-    command.upgrade(Config("alembic.ini"), "head")
+    migrations.upgrade(Config("alembic.ini"))
+
+
+@app.command()
+def seed(
+    weeks: Annotated[int, typer.Option(min=1, max=104, help="Weeks of breaks.")] = 52,
+) -> None:
+    """Fill an empty database with stations, breaks and development API keys."""
+    typer.echo(seeding.seed(get_settings(), weeks=weeks))
+
+
+@app.command()
+def docs() -> None:
+    """Write the generated docs. A test fails when they are out of date."""
+    for path, content in generated.files().items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8", newline="\n")
+        typer.echo(f"wrote {path}")
 
 
 if __name__ == "__main__":

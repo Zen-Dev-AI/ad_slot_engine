@@ -1,0 +1,559 @@
+{
+  "drill": "storm",
+  "started": "2026-12-23T22:12:59+00:00",
+  "commit": "062ed82",
+  "invariants": {
+    "breaks over capacity": 0,
+    "counter differs from the spots": 0,
+    "competitors in one break": 0,
+    "illegal preemptions": 0,
+    "spots that disagree with their hold": 0,
+    "lines over their weekly spots": 0,
+    "spots with two accepted makegoods": 0,
+    "preemptions without exactly one event": 0,
+    "events still unpublished": 0,
+    "preemptions the planner never handled": 0
+  },
+  "k6": {
+    "outcomes{op:confirm,outcome:lock_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:ok}": {
+      "count": 2915,
+      "rate": 97.06642132004839
+    },
+    "outcomes{op:hold,outcome:separation_conflict}": {
+      "count": 52,
+      "rate": 1.7315450801518066
+    },
+    "outcomes{op:hold,outcome:deadlock}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:preempt,outcome:deadlock}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:break_full}": {
+      "count": 34,
+      "rate": 1.132164090868489
+    },
+    "outcomes{op:preempt,outcome:ok}": {
+      "rate": 5.028140521210053,
+      "count": 151
+    },
+    "http_req_duration{name:confirm}": {
+      "min": 9.4249,
+      "med": 14.65155,
+      "p(95)": 43.447754999999994,
+      "p(99)": 122.71151499999999,
+      "max": 275.6831,
+      "count": 298
+    },
+    "outcomes{op:hold,outcome:lock_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:internal_error}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:confirm,outcome:no_response}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:release,outcome:lock_timeout}": {
+      "rate": 0,
+      "count": 0
+    },
+    "outcomes{op:confirm,outcome:dependency_unavailable}": {
+      "rate": 0,
+      "count": 0
+    },
+    "outcomes{op:preempt,outcome:lock_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:release,outcome:internal_error}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:release,outcome:deadlock}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:release,outcome:request_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration": {
+      "count": 7568,
+      "min": 9.1467,
+      "med": 15.63205,
+      "p(95)": 47.58737999999997,
+      "p(99)": 172.61793699999993,
+      "max": 319.9794
+    },
+    "outcomes{op:release,outcome:no_response}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration{name:preempt}": {
+      "p(95)": 41.7391,
+      "p(99)": 173.72035,
+      "max": 283.2925,
+      "count": 151,
+      "min": 12.0042,
+      "med": 18.2602
+    },
+    "outcomes{op:release,outcome:statement_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:dependency_unavailable}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration{expected_response:true}": {
+      "count": 7568,
+      "min": 9.1467,
+      "med": 15.63205,
+      "p(95)": 47.58737999999997,
+      "p(99)": 172.61793699999993,
+      "max": 319.9794
+    },
+    "outcomes{op:confirm,outcome:ok}": {
+      "rate": 9.923085267023815,
+      "count": 298
+    },
+    "outcomes{op:preempt,outcome:request_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:confirm,outcome:internal_error}": {
+      "rate": 0,
+      "count": 0
+    },
+    "outcomes{op:hold,outcome:statement_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:preempt,outcome:no_response}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:preempt,outcome:statement_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration{name:hold}": {
+      "count": 3001,
+      "min": 9.9116,
+      "med": 16.2978,
+      "p(95)": 54.8925,
+      "p(99)": 192.4655,
+      "max": 319.9794
+    },
+    "outcomes{op:confirm,outcome:deadlock}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:preempt,outcome:dependency_unavailable}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration{name:release}": {
+      "med": 15.2512,
+      "p(95)": 44.124839999999956,
+      "p(99)": 178.75766000000047,
+      "max": 295.6772,
+      "count": 2617,
+      "min": 9.1467
+    },
+    "outcomes{op:release,outcome:dependency_unavailable}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:release,outcome:ok}": {
+      "count": 2617,
+      "rate": 87.14333605302457
+    },
+    "outcomes{op:hold,outcome:no_response}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration{name:avails}": {
+      "count": 1501,
+      "min": 9.9175,
+      "med": 15.0072,
+      "p(95)": 46.8269,
+      "p(99)": 119.2107,
+      "max": 218.7186
+    },
+    "outcomes{op:confirm,outcome:request_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_failed": {
+      "passes": 0,
+      "fails": 7568,
+      "rate": 0
+    },
+    "outcomes{op:preempt,outcome:internal_error}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:confirm,outcome:statement_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:request_timeout}": {
+      "rate": 0,
+      "count": 0
+    },
+    "outcomes": {
+      "rate": 202.0246923323271,
+      "count": 6067
+    },
+    "outcomes{op:preempt,outcome:preemption_not_possible}": {
+      "count": 0,
+      "rate": 0
+    }
+  },
+  "sweep": [
+    {
+      "s_after_expiry": -1.82,
+      "spots_still_held": 10000
+    },
+    {
+      "s_after_expiry": -1.59,
+      "spots_still_held": 10000
+    },
+    {
+      "s_after_expiry": -1.38,
+      "spots_still_held": 10000
+    },
+    {
+      "s_after_expiry": -1.16,
+      "spots_still_held": 10000
+    },
+    {
+      "s_after_expiry": -0.94,
+      "spots_still_held": 10000
+    },
+    {
+      "s_after_expiry": -0.72,
+      "spots_still_held": 10000
+    },
+    {
+      "s_after_expiry": -0.5,
+      "spots_still_held": 10000
+    },
+    {
+      "s_after_expiry": -0.29,
+      "spots_still_held": 10000
+    },
+    {
+      "s_after_expiry": -0.07,
+      "spots_still_held": 10000
+    },
+    {
+      "s_after_expiry": 0.15,
+      "spots_still_held": 9992
+    },
+    {
+      "s_after_expiry": 0.37,
+      "spots_still_held": 9984
+    },
+    {
+      "s_after_expiry": 0.59,
+      "spots_still_held": 9976
+    },
+    {
+      "s_after_expiry": 0.81,
+      "spots_still_held": 9968
+    },
+    {
+      "s_after_expiry": 1.03,
+      "spots_still_held": 9960
+    },
+    {
+      "s_after_expiry": 1.25,
+      "spots_still_held": 9952
+    },
+    {
+      "s_after_expiry": 1.47,
+      "spots_still_held": 9948
+    },
+    {
+      "s_after_expiry": 1.69,
+      "spots_still_held": 9940
+    },
+    {
+      "s_after_expiry": 1.91,
+      "spots_still_held": 9932
+    },
+    {
+      "s_after_expiry": 2.13,
+      "spots_still_held": 9924
+    },
+    {
+      "s_after_expiry": 2.35,
+      "spots_still_held": 9916
+    },
+    {
+      "s_after_expiry": 2.57,
+      "spots_still_held": 9908
+    },
+    {
+      "s_after_expiry": 2.79,
+      "spots_still_held": 9900
+    },
+    {
+      "s_after_expiry": 3.01,
+      "spots_still_held": 7896
+    },
+    {
+      "s_after_expiry": 3.23,
+      "spots_still_held": 5900
+    },
+    {
+      "s_after_expiry": 3.45,
+      "spots_still_held": 3900
+    },
+    {
+      "s_after_expiry": 1.91,
+      "spots_still_held": 3900
+    },
+    {
+      "s_after_expiry": 2.13,
+      "spots_still_held": 1900
+    },
+    {
+      "s_after_expiry": 2.35,
+      "spots_still_held": 0
+    }
+  ],
+  "probes": [
+    {
+      "second": 0,
+      "slowest_ms": 88,
+      "answers": {
+        "break_full": 8
+      }
+    },
+    {
+      "second": 1,
+      "slowest_ms": 62,
+      "answers": {
+        "break_full": 9
+      }
+    },
+    {
+      "second": 2,
+      "slowest_ms": 23,
+      "answers": {
+        "break_full": 10
+      }
+    },
+    {
+      "second": 3,
+      "slowest_ms": 24,
+      "answers": {
+        "break_full": 9
+      }
+    },
+    {
+      "second": 4,
+      "slowest_ms": 189,
+      "answers": {
+        "break_full": 9
+      }
+    },
+    {
+      "second": 5,
+      "slowest_ms": 163,
+      "answers": {
+        "break_full": 10
+      }
+    },
+    {
+      "second": 6,
+      "slowest_ms": 56,
+      "answers": {
+        "break_full": 9
+      }
+    },
+    {
+      "second": 7,
+      "slowest_ms": 146,
+      "answers": {
+        "break_full": 9
+      }
+    },
+    {
+      "second": 8,
+      "slowest_ms": 22,
+      "answers": {
+        "break_full": 9
+      }
+    },
+    {
+      "second": 9,
+      "slowest_ms": 23,
+      "answers": {
+        "break_full": 10
+      }
+    },
+    {
+      "second": 10,
+      "slowest_ms": 28,
+      "answers": {
+        "break_full": 9
+      }
+    },
+    {
+      "second": 11,
+      "slowest_ms": 29,
+      "answers": {
+        "break_full": 9
+      }
+    },
+    {
+      "second": 12,
+      "slowest_ms": 19,
+      "answers": {
+        "break_full": 10
+      }
+    },
+    {
+      "second": 13,
+      "slowest_ms": 31,
+      "answers": {
+        "break_full": 9
+      }
+    },
+    {
+      "second": 14,
+      "slowest_ms": 28,
+      "answers": {
+        "break_full": 9
+      }
+    },
+    {
+      "second": 15,
+      "slowest_ms": 17,
+      "answers": {
+        "break_full": 10
+      }
+    },
+    {
+      "second": 16,
+      "slowest_ms": 31,
+      "answers": {
+        "break_full": 9
+      }
+    },
+    {
+      "second": 17,
+      "slowest_ms": 30,
+      "answers": {
+        "break_full": 9
+      }
+    },
+    {
+      "second": 18,
+      "slowest_ms": 98,
+      "answers": {
+        "break_full": 1,
+        "ok": 9
+      }
+    },
+    {
+      "second": 19,
+      "slowest_ms": 33,
+      "answers": {
+        "ok": 9
+      }
+    },
+    {
+      "second": 20,
+      "slowest_ms": 176,
+      "answers": {
+        "ok": 10
+      }
+    },
+    {
+      "second": 21,
+      "slowest_ms": 28,
+      "answers": {
+        "ok": 9
+      }
+    },
+    {
+      "second": 22,
+      "slowest_ms": 27,
+      "answers": {
+        "ok": 9
+      }
+    },
+    {
+      "second": 23,
+      "slowest_ms": 33,
+      "answers": {
+        "ok": 10
+      }
+    },
+    {
+      "second": 24,
+      "slowest_ms": 79,
+      "answers": {
+        "ok": 9
+      }
+    },
+    {
+      "second": 25,
+      "slowest_ms": 23,
+      "answers": {
+        "ok": 9
+      }
+    },
+    {
+      "second": 26,
+      "slowest_ms": 22,
+      "answers": {
+        "ok": 10
+      }
+    },
+    {
+      "second": 27,
+      "slowest_ms": 22,
+      "answers": {
+        "ok": 9
+      }
+    },
+    {
+      "second": 28,
+      "slowest_ms": 34,
+      "answers": {
+        "ok": 9
+      }
+    },
+    {
+      "second": 29,
+      "slowest_ms": 23,
+      "answers": {
+        "ok": 10
+      }
+    },
+    {
+      "second": 30,
+      "slowest_ms": 17,
+      "answers": {
+        "ok": 4
+      }
+    }
+  ],
+  "expiry_at_probe_second": 19.7
+}

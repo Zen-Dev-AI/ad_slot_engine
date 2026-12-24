@@ -1,0 +1,91 @@
+{
+  "drill": "guard",
+  "started": "2026-12-23T22:08:21+00:00",
+  "commit": "062ed82",
+  "invariants": {
+    "breaks over capacity": 0,
+    "counter differs from the spots": 0,
+    "competitors in one break": 0,
+    "illegal preemptions": 0,
+    "spots that disagree with their hold": 0,
+    "lines over their weekly spots": 0,
+    "spots with two accepted makegoods": 0,
+    "preemptions without exactly one event": 0,
+    "events still unpublished": 0,
+    "preemptions the planner never handled": 0
+  },
+  "k6": {
+    "outcomes{op:hold,outcome:internal_error}": {
+      "count": 960,
+      "rate": 32.42725568398618
+    },
+    "outcomes{op:hold,outcome:ok}": {
+      "count": 40,
+      "rate": 1.351135653499424
+    },
+    "http_req_duration": {
+      "count": 1000,
+      "min": 45.1223,
+      "med": 325.462,
+      "p(95)": 591.2388950000001,
+      "p(99)": 749.0567729999999,
+      "max": 841.9403
+    },
+    "outcomes{op:hold,outcome:no_response}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:request_timeout}": {
+      "rate": 0,
+      "count": 0
+    },
+    "http_req_duration{name:hold}": {
+      "med": 325.462,
+      "p(95)": 591.2388950000001,
+      "p(99)": 749.0567729999999,
+      "max": 841.9403,
+      "count": 1000,
+      "min": 45.1223
+    },
+    "outcomes{op:hold,outcome:deadlock}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:lock_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:statement_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:dependency_unavailable}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_failed": {
+      "rate": 0.96,
+      "passes": 960,
+      "fails": 40
+    },
+    "outcomes": {
+      "count": 1000,
+      "rate": 33.7783913374856
+    },
+    "outcomes{op:hold,outcome:break_full}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration{expected_response:true}": {
+      "med": 64.80345,
+      "p(95)": 148.81845999999996,
+      "p(99)": 166.32101,
+      "max": 172.6004,
+      "count": 40,
+      "min": 45.1223
+    }
+  },
+  "alerts": [
+    "The API answers 500"
+  ]
+}

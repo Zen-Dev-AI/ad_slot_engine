@@ -1,0 +1,1058 @@
+{
+  "drill": "migration",
+  "started": "2026-12-23T22:14:20+00:00",
+  "commit": "062ed82",
+  "invariants": {
+    "breaks over capacity": 0,
+    "counter differs from the spots": 0,
+    "competitors in one break": 0,
+    "illegal preemptions": 0,
+    "spots that disagree with their hold": 0,
+    "lines over their weekly spots": 0,
+    "spots with two accepted makegoods": 0,
+    "preemptions without exactly one event": 0,
+    "events still unpublished": 0,
+    "preemptions the planner never handled": 0
+  },
+  "no lock_timeout": {
+    "alter_from_s": 5.0,
+    "alter_to_s": 11.8,
+    "tries": 1,
+    "slowest_hold_ms": 3775,
+    "failed_probes": 45,
+    "probes": [
+      {
+        "second": 0,
+        "slowest_ms": 83,
+        "answers": {
+          "ok": 8
+        }
+      },
+      {
+        "second": 1,
+        "slowest_ms": 59,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 2,
+        "slowest_ms": 19,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 3,
+        "slowest_ms": 25,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 4,
+        "slowest_ms": 17,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 5,
+        "slowest_ms": 3564,
+        "answers": {
+          "lock_timeout": 5,
+          "dependency_unavailable": 4
+        }
+      },
+      {
+        "second": 6,
+        "slowest_ms": 3761,
+        "answers": {
+          "dependency_unavailable": 9,
+          "lock_timeout": 1
+        }
+      },
+      {
+        "second": 7,
+        "slowest_ms": 3775,
+        "answers": {
+          "lock_timeout": 3,
+          "dependency_unavailable": 6
+        }
+      },
+      {
+        "second": 8,
+        "slowest_ms": 2796,
+        "answers": {
+          "dependency_unavailable": 8,
+          "ok": 1
+        }
+      },
+      {
+        "second": 9,
+        "slowest_ms": 1968,
+        "answers": {
+          "dependency_unavailable": 8,
+          "lock_timeout": 1
+        }
+      },
+      {
+        "second": 10,
+        "slowest_ms": 1901,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 11,
+        "slowest_ms": 1474,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 12,
+        "slowest_ms": 365,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 13,
+        "slowest_ms": 27,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 14,
+        "slowest_ms": 85,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 15,
+        "slowest_ms": 26,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 16,
+        "slowest_ms": 24,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 17,
+        "slowest_ms": 15,
+        "answers": {
+          "ok": 4
+        }
+      }
+    ],
+    "k6": {
+      "outcomes{op:release,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{name:avails}": {
+        "max": 3772.999,
+        "count": 418,
+        "min": 7.9028,
+        "med": 14.7194,
+        "p(95)": 2751.9404749999994,
+        "p(99)": 3727.2635939999996
+      },
+      "outcomes{op:hold,outcome:separation_conflict}": {
+        "count": 1,
+        "rate": 0.05877976441952117
+      },
+      "outcomes{op:preempt,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:preempt,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:preempt,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:dependency_unavailable}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:internal_error}": {
+        "count": 0,
+        "rate": 0
+      },
+      "dropped_iterations": {
+        "count": 11,
+        "rate": 0.6465774086147329
+      },
+      "http_req_duration{name:hold}": {
+        "p(95)": 2599.0306749999986,
+        "p(99)": 3747.53473,
+        "max": 5314.5321,
+        "count": 850,
+        "min": 9.7339,
+        "med": 17.858800000000002
+      },
+      "outcomes": {
+        "count": 1557,
+        "rate": 91.52009320119447
+      },
+      "outcomes{op:confirm,outcome:lock_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{name:preempt}": {
+        "p(95)": 3234.3860899999995,
+        "p(99)": 3547.7409559999996,
+        "max": 3578.2156,
+        "count": 83,
+        "min": 12.304,
+        "med": 19.7871
+      },
+      "outcomes{op:preempt,outcome:dependency_unavailable}": {
+        "count": 12,
+        "rate": 0.705357173034254
+      },
+      "outcomes{op:hold,outcome:dependency_unavailable}": {
+        "count": 161,
+        "rate": 9.463542071542909
+      },
+      "outcomes{op:release,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:ok}": {
+        "count": 624,
+        "rate": 36.67857299778121
+      },
+      "outcomes{op:preempt,outcome:ok}": {
+        "count": 64,
+        "rate": 3.761904922849355
+      },
+      "http_req_duration{expected_response:true}": {
+        "p(99)": 2663.942976,
+        "max": 4420.8225,
+        "count": 1625,
+        "min": 7.9028,
+        "med": 13.7135,
+        "p(95)": 1512.15058
+      },
+      "outcomes{op:confirm,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:internal_error}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:dependency_unavailable}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:ok}": {
+        "count": 61,
+        "rate": 3.5855656295907914
+      },
+      "outcomes{op:preempt,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:preempt,outcome:internal_error}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:internal_error}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{name:confirm}": {
+        "min": 9.9159,
+        "med": 13.5007,
+        "p(95)": 463.2402,
+        "p(99)": 615.4093999999999,
+        "max": 666.6842,
+        "count": 61
+      },
+      "outcomes{op:preempt,outcome:preemption_not_possible}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:no_response}": {
+        "rate": 0,
+        "count": 0
+      },
+      "http_req_failed": {
+        "rate": 0.17721518987341772,
+        "passes": 350,
+        "fails": 1625
+      },
+      "outcomes{op:hold,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:break_full}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:ok}": {
+        "rate": 33.0342276037709,
+        "count": 562
+      },
+      "http_req_duration": {
+        "med": 15.0152,
+        "p(95)": 1920.7304199999994,
+        "p(99)": 3699.79266,
+        "max": 5314.5321,
+        "count": 1975,
+        "min": 7.9028
+      },
+      "outcomes{op:hold,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:preempt,outcome:lock_timeout}": {
+        "count": 7,
+        "rate": 0.41145835093664823
+      },
+      "outcomes{op:release,outcome:lock_timeout}": {
+        "count": 1,
+        "rate": 0.05877976441952117
+      },
+      "outcomes{op:release,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{name:release}": {
+        "max": 1900.2738,
+        "count": 563,
+        "min": 9.8664,
+        "med": 13.0398,
+        "p(95)": 464.4677899999999,
+        "p(99)": 650.541248
+      },
+      "outcomes{op:hold,outcome:lock_timeout}": {
+        "count": 64,
+        "rate": 3.761904922849355
+      }
+    }
+  },
+  "lock_timeout 3 s, one try": {
+    "alter_from_s": 5.0,
+    "alter_to_s": 8.8,
+    "tries": -1,
+    "slowest_hold_ms": 2708,
+    "failed_probes": 5,
+    "probes": [
+      {
+        "second": 0,
+        "slowest_ms": 17,
+        "answers": {
+          "ok": 8
+        }
+      },
+      {
+        "second": 1,
+        "slowest_ms": 21,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 2,
+        "slowest_ms": 23,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 3,
+        "slowest_ms": 19,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 4,
+        "slowest_ms": 21,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 5,
+        "slowest_ms": 2708,
+        "answers": {
+          "lock_timeout": 1,
+          "ok": 4,
+          "dependency_unavailable": 4
+        }
+      },
+      {
+        "second": 6,
+        "slowest_ms": 1912,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 7,
+        "slowest_ms": 1594,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 8,
+        "slowest_ms": 1248,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 9,
+        "slowest_ms": 213,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 10,
+        "slowest_ms": 23,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 11,
+        "slowest_ms": 26,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 12,
+        "slowest_ms": 29,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 13,
+        "slowest_ms": 21,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 14,
+        "slowest_ms": 17,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 15,
+        "slowest_ms": 99,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 16,
+        "slowest_ms": 17,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 17,
+        "slowest_ms": 25,
+        "answers": {
+          "ok": 4
+        }
+      }
+    ],
+    "k6": {
+      "outcomes{op:confirm,outcome:dependency_unavailable}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:ok}": {
+        "count": 90,
+        "rate": 5.28243271944461
+      },
+      "outcomes{op:preempt,outcome:internal_error}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:preempt,outcome:preemption_not_possible}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:preempt,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:separation_conflict}": {
+        "count": 3,
+        "rate": 0.17608109064815367
+      },
+      "outcomes": {
+        "count": 1741,
+        "rate": 102.18572627281183
+      },
+      "dropped_iterations": {
+        "count": 2,
+        "rate": 0.11738739376543578
+      },
+      "outcomes{op:release,outcome:internal_error}": {
+        "rate": 0,
+        "count": 0
+      },
+      "outcomes{op:preempt,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{name:preempt}": {
+        "p(99)": 1884.4545850000002,
+        "max": 1894.2074,
+        "count": 86,
+        "min": 12.8394,
+        "med": 16.165300000000002,
+        "p(95)": 1879.313775
+      },
+      "outcomes{op:preempt,outcome:dependency_unavailable}": {
+        "count": 2,
+        "rate": 0.11738739376543578
+      },
+      "outcomes{op:hold,outcome:ok}": {
+        "count": 804,
+        "rate": 47.18973229370518
+      },
+      "outcomes{op:preempt,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration": {
+        "count": 2165,
+        "min": 7.7049,
+        "med": 13.6901,
+        "p(95)": 1827.686939999992,
+        "p(99)": 1938.722664000001,
+        "max": 2712.763
+      },
+      "http_req_failed": {
+        "rate": 0.03233256351039261,
+        "passes": 70,
+        "fails": 2095
+      },
+      "http_req_duration{name:hold}": {
+        "min": 10.5099,
+        "med": 14.2901,
+        "p(95)": 1880.90825,
+        "p(99)": 2405.64665,
+        "max": 2712.763,
+        "count": 851
+      },
+      "outcomes{op:hold,outcome:internal_error}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{name:release}": {
+        "med": 12.984300000000001,
+        "p(95)": 425.21454500000084,
+        "p(99)": 670.442717,
+        "max": 1879.1152,
+        "count": 714,
+        "min": 9.3191
+      },
+      "outcomes{op:preempt,outcome:lock_timeout}": {
+        "count": 3,
+        "rate": 0.17608109064815367
+      },
+      "outcomes{op:hold,outcome:dependency_unavailable}": {
+        "count": 28,
+        "rate": 1.6434235127161008
+      },
+      "outcomes{op:release,outcome:dependency_unavailable}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{name:avails}": {
+        "med": 13.536249999999999,
+        "p(95)": 1878.1625000000001,
+        "p(99)": 2215.3298849999996,
+        "max": 2518.7721,
+        "count": 424,
+        "min": 7.7049
+      },
+      "outcomes{op:hold,outcome:break_full}": {
+        "count": 1,
+        "rate": 0.05869369688271789
+      },
+      "outcomes{op:release,outcome:ok}": {
+        "count": 713,
+        "rate": 41.84860587737785
+      },
+      "outcomes{op:release,outcome:statement_timeout}": {
+        "rate": 0,
+        "count": 0
+      },
+      "outcomes{op:hold,outcome:lock_timeout}": {
+        "count": 15,
+        "rate": 0.8804054532407682
+      },
+      "outcomes{op:preempt,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:deadlock}": {
+        "rate": 0,
+        "count": 0
+      },
+      "outcomes{op:hold,outcome:deadlock}": {
+        "rate": 0,
+        "count": 0
+      },
+      "http_req_duration{name:confirm}": {
+        "count": 90,
+        "min": 8.8218,
+        "med": 12.338149999999999,
+        "p(95)": 229.16767499999995,
+        "p(99)": 512.5131509999999,
+        "max": 619.1655
+      },
+      "outcomes{op:confirm,outcome:internal_error}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:lock_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:preempt,outcome:ok}": {
+        "count": 81,
+        "rate": 4.754189447500148
+      },
+      "outcomes{op:confirm,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{expected_response:true}": {
+        "p(95)": 1143.229319999999,
+        "p(99)": 1946.8859939999973,
+        "max": 2712.763,
+        "count": 2095,
+        "min": 7.7049,
+        "med": 13.5669
+      },
+      "outcomes{op:release,outcome:lock_timeout}": {
+        "rate": 0.05869369688271789,
+        "count": 1
+      },
+      "outcomes{op:confirm,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      }
+    }
+  },
+  "lock_timeout 500 ms, retried": {
+    "alter_from_s": 5.0,
+    "alter_to_s": 12.4,
+    "tries": 6,
+    "slowest_hold_ms": 534,
+    "failed_probes": 0,
+    "probes": [
+      {
+        "second": 0,
+        "slowest_ms": 21,
+        "answers": {
+          "ok": 8
+        }
+      },
+      {
+        "second": 1,
+        "slowest_ms": 24,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 2,
+        "slowest_ms": 18,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 3,
+        "slowest_ms": 17,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 4,
+        "slowest_ms": 22,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 5,
+        "slowest_ms": 439,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 6,
+        "slowest_ms": 512,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 7,
+        "slowest_ms": 140,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 8,
+        "slowest_ms": 492,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 9,
+        "slowest_ms": 440,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 10,
+        "slowest_ms": 534,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 11,
+        "slowest_ms": 433,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 12,
+        "slowest_ms": 20,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 13,
+        "slowest_ms": 16,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 14,
+        "slowest_ms": 19,
+        "answers": {
+          "ok": 10
+        }
+      },
+      {
+        "second": 15,
+        "slowest_ms": 23,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 16,
+        "slowest_ms": 27,
+        "answers": {
+          "ok": 9
+        }
+      },
+      {
+        "second": 17,
+        "slowest_ms": 20,
+        "answers": {
+          "ok": 4
+        }
+      }
+    ],
+    "k6": {
+      "outcomes{op:preempt,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:preempt,outcome:dependency_unavailable}": {
+        "rate": 0,
+        "count": 0
+      },
+      "outcomes{op:confirm,outcome:dependency_unavailable}": {
+        "rate": 0,
+        "count": 0
+      },
+      "outcomes{op:release,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:preempt,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 2211
+      },
+      "outcomes{op:hold,outcome:lock_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{name:confirm}": {
+        "max": 175.0747,
+        "count": 110,
+        "min": 8.851,
+        "med": 12.486799999999999,
+        "p(95)": 87.77720999999998,
+        "p(99)": 165.25900099999998
+      },
+      "outcomes{op:preempt,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{name:preempt}": {
+        "count": 86,
+        "min": 11.6064,
+        "med": 16.2143,
+        "p(95)": 307.503375,
+        "p(99)": 475.6717550000001,
+        "max": 487.2842
+      },
+      "outcomes{op:preempt,outcome:preemption_not_possible}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:ok}": {
+        "rate": 6.460389863855036,
+        "count": 110
+      },
+      "outcomes{op:release,outcome:dependency_unavailable}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:request_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{name:hold}": {
+        "min": 9.8731,
+        "med": 14.0483,
+        "p(95)": 384.96975,
+        "p(99)": 501.3018,
+        "max": 542.0327,
+        "count": 851
+      },
+      "outcomes{op:hold,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:preempt,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:no_response}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration": {
+        "count": 2211,
+        "min": 7.8324,
+        "med": 13.5728,
+        "p(95)": 274.7988,
+        "p(99)": 473.55340000000007,
+        "max": 542.0327
+      },
+      "outcomes": {
+        "count": 1785,
+        "rate": 104.83450824528398
+      },
+      "outcomes{op:release,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:internal_error}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:preempt,outcome:internal_error}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:separation_conflict}": {
+        "count": 3,
+        "rate": 0.17619245083241006
+      },
+      "http_req_duration{name:avails}": {
+        "count": 426,
+        "min": 7.8324,
+        "med": 13.19885,
+        "p(95)": 352.44034999999997,
+        "p(99)": 473.33234999999996,
+        "max": 525.9358
+      },
+      "http_req_duration{name:release}": {
+        "min": 9.2964,
+        "med": 12.63515,
+        "p(95)": 106.571185,
+        "p(99)": 163.552204,
+        "max": 512.8409,
+        "count": 738
+      },
+      "outcomes{op:hold,outcome:break_full}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:statement_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:no_response}": {
+        "rate": 0,
+        "count": 0
+      },
+      "outcomes{op:preempt,outcome:ok}": {
+        "count": 86,
+        "rate": 5.050850257195755
+      },
+      "outcomes{op:hold,outcome:ok}": {
+        "count": 848,
+        "rate": 49.80373276862791
+      },
+      "outcomes{op:release,outcome:deadlock}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:confirm,outcome:lock_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:preempt,outcome:lock_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:hold,outcome:no_response}": {
+        "rate": 0,
+        "count": 0
+      },
+      "outcomes{op:release,outcome:ok}": {
+        "rate": 43.343342904772875,
+        "count": 738
+      },
+      "outcomes{op:release,outcome:internal_error}": {
+        "rate": 0,
+        "count": 0
+      },
+      "outcomes{op:hold,outcome:dependency_unavailable}": {
+        "count": 0,
+        "rate": 0
+      },
+      "outcomes{op:release,outcome:lock_timeout}": {
+        "count": 0,
+        "rate": 0
+      },
+      "http_req_duration{expected_response:true}": {
+        "min": 7.8324,
+        "med": 13.5728,
+        "p(95)": 274.7988,
+        "p(99)": 473.55340000000007,
+        "max": 542.0327,
+        "count": 2211
+      },
+      "outcomes{op:hold,outcome:internal_error}": {
+        "rate": 0,
+        "count": 0
+      }
+    }
+  }
+}

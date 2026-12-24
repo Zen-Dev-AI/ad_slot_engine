@@ -1,0 +1,151 @@
+{
+  "scenario": "rush",
+  "started": "2026-12-23T21:42:42+00:00",
+  "settings": {
+    "HOLDS": "200",
+    "AVAILS": "100",
+    "DURATION": "30s",
+    "api_processes": "6"
+  },
+  "k6": {
+    "outcomes{op:hold,outcome:internal_error}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:request_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:preempt,outcome:preemption_not_possible}": {
+      "rate": 0,
+      "count": 0
+    },
+    "http_req_duration{name:preempt}": {
+      "count": 151,
+      "min": 13.6652,
+      "med": 30.6547,
+      "p(95)": 93.74770000000001,
+      "p(99)": 151.2098,
+      "max": 158.8499
+    },
+    "outcomes{op:hold,outcome:ok}": {
+      "count": 5336,
+      "rate": 177.71119247570545
+    },
+    "outcomes{op:hold,outcome:no_response}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:preempt,outcome:lock_timeout}": {
+      "rate": 0,
+      "count": 0
+    },
+    "http_req_duration{expected_response:true}": {
+      "max": 268.1584,
+      "count": 14489,
+      "min": 8.0617,
+      "med": 25.4384,
+      "p(95)": 76.1798599999999,
+      "p(99)": 129.133816
+    },
+    "outcomes{op:hold,outcome:lock_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration{name:confirm}": {
+      "p(95)": 64.887905,
+      "p(99)": 106.97034499999975,
+      "max": 164.7367,
+      "count": 548,
+      "min": 11.1301,
+      "med": 23.732950000000002
+    },
+    "http_req_duration": {
+      "p(95)": 76.1798599999999,
+      "p(99)": 129.133816,
+      "max": 268.1584,
+      "count": 14489,
+      "min": 8.0617,
+      "med": 25.4384
+    },
+    "outcomes{op:hold,outcome:dependency_unavailable}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:separation_conflict}": {
+      "count": 168,
+      "rate": 5.5951050104794815
+    },
+    "outcomes{op:confirm,outcome:ok}": {
+      "rate": 18.250699677040213,
+      "count": 548
+    },
+    "outcomes{op:hold,outcome:break_full}": {
+      "count": 497,
+      "rate": 16.5521856560018
+    },
+    "http_req_duration{name:release}": {
+      "min": 10.441,
+      "med": 27.3206,
+      "p(95)": 74.36202999999998,
+      "p(99)": 119.83176900000002,
+      "max": 191.493,
+      "count": 4788
+    },
+    "outcomes": {
+      "count": 11488,
+      "rate": 382.5986092880255
+    },
+    "outcomes{op:preempt,outcome:ok}": {
+      "count": 151,
+      "rate": 5.028933670133344
+    },
+    "http_req_duration{name:avails}": {
+      "min": 8.0617,
+      "med": 17.2182,
+      "p(95)": 55.8366,
+      "p(99)": 110.5103,
+      "max": 163.998,
+      "count": 3001
+    },
+    "http_req_failed": {
+      "fails": 14489,
+      "rate": 0,
+      "passes": 0
+    },
+    "outcomes{op:hold,outcome:deadlock}": {
+      "rate": 0,
+      "count": 0
+    },
+    "outcomes{op:release,outcome:ok}": {
+      "count": 4788,
+      "rate": 159.46049279866523
+    },
+    "http_req_duration{name:hold}": {
+      "min": 10.3249,
+      "med": 28.4933,
+      "p(95)": 85.2306,
+      "p(99)": 141.6162,
+      "max": 268.1584,
+      "count": 6001
+    }
+  },
+  "events": {
+    "events": 10826,
+    "p50_s": 0.121,
+    "p99_s": 0.231,
+    "max_s": 0.321
+  },
+  "invariants": {
+    "breaks over capacity": 0,
+    "counter differs from the spots": 0,
+    "competitors in one break": 0,
+    "illegal preemptions": 0,
+    "spots that disagree with their hold": 0,
+    "lines over their weekly spots": 0,
+    "spots with two accepted makegoods": 0,
+    "preemptions without exactly one event": 0,
+    "events still unpublished": 0,
+    "preemptions the planner never handled": 0
+  }
+}

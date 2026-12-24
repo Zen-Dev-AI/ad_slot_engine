@@ -2,8 +2,8 @@
 
 _Phase 0 of the [plan](plan.md). Last updated: 2026-12-23. Status: approved 2026-12-23 (revision 3)._
 
-Nothing here is built yet. Every claim is a commitment for the build: when the code disagrees,
-one of them is fixed in the same change ([AGENTS.md](../AGENTS.md)). Anything outside the core
+Built phase by phase; the plan's status table says how far. When the code and this document
+disagree, one of them is fixed in the same change ([AGENTS.md](../AGENTS.md)). Anything outside the core
 build is in [later.md](later.md).
 
 ## At a glance
@@ -103,16 +103,20 @@ on a few rows.** Load-test targets sit far above the real volume on purpose.
 the lock is held. **(A)** 2–5 ms for a single-break hold → 200–500 transactions/s on one break, so
 100 attempts drain in ≤ 0.5 s. A 20-break hold keeps 20 rows locked for **(A)** 10–20 ms; 100 of
 those overlapping on one break queue for 1–2 s, past the target. Hence set-based statements,
-nothing slow inside the transaction and a `lock_timeout`. The wide-hold load test measures it.
+nothing slow inside the transaction and a `lock_timeout`. [load-test.md](load-test.md) has the
+measurements.
 
 **Connections** (one budget in `Settings`, validated at startup):
 
 | Role | Processes | Per process | Max |
 | --- | --- | --- | --- |
-| api | 4 | pool 8 + overflow 4 | 48 |
-| worker | 2 | pool 3, plus 1 session for loop locks | 8 |
+| api | 4 | pool 12, no overflow | 48 |
+| worker | 2 | pool 5, plus 1 session for loop locks | 12 |
 | migrate | 1 | 1 | 1 |
-| **total** | | | **57 < 100 − 3 reserved − 10 headroom** |
+| **total** | | | **61 < 100 − 3 reserved − 10 headroom** |
+
+The latency targets need 6 API processes, one CPU each: 85 connections, still inside the budget.
+What runs out first is Python's CPU, not Postgres ([load-test.md](load-test.md)).
 
 **At 10×** (50 stations): 8M breaks and 18M spots, still one primary. `breaks`, `spots` and
 `spot_history` get monthly partitions. What doesn't change is contention per hot break: one row,
@@ -227,8 +231,8 @@ Not drawn: `advertisers`, `product_categories`, `api_clients` (hashed key, role)
 
 **Spots copy values from their order, line and break** so that the rules in section 6 are checks on
 one row or one table, which the database can enforce. The sources can't drift away from the copies:
-orders, lines and break times have no update path, and the app's database role has no `UPDATE`
-grant on `orders`. In particular, **an order's advertiser and category can't change once it has
+orders, lines and break times have no update path, and the processes run as the role `ads_app`,
+which has no `UPDATE` grant on their terms (only the owner, who runs migrations, does). In particular, **an order's advertiser and category can't change once it has
 spots**. Adding an edit path later means first deciding what happens to existing spots
 ([later.md](later.md)).
 
@@ -250,7 +254,7 @@ included. Broadcast weeks run Monday to Sunday, which is what "spots per week" c
 | Not after airing | `CHECK (preempted_at < airs_at)`, `CHECK (hold_expires_at <= airs_at)` | An aired spot can't be bumped; no hold outlives its break |
 | Held spots expire | `CHECK ((status = 'held') = (hold_expires_at IS NOT NULL))` | |
 | Lines | `CHECK`s: flight not empty, length in (15, 30, 60), `spots_per_week > 0`, `rate_cents >= 0` | |
-| Append-only history | `UPDATE` / `DELETE` on `spot_history` revoked from the app role, plus a trigger that raises | A record for billing disputes |
+| Append-only history | The app role can only read `spot_history` (the triggers write it as its owner), plus a trigger that raises on `UPDATE` / `DELETE` | A record for billing disputes |
 | Expired holds | `spots (break_id, hold_expires_at) WHERE status = 'held'` | The sweep and reclaim touch only held spots |
 | Live spots | `spots (break_id) WHERE live` | Reads under the break lock |
 | Avails | `breaks (daypart_id, airs_at)` | Leaves out `booked_seconds`: indexing it would turn every booking into a non-HOT update and bloat the table |
@@ -267,7 +271,8 @@ included. Broadcast weeks run Monday to Sunday, which is what "spots per week" c
 | Only confirmed spots are preempted | Victim selection | Code |
 | **No confirm after expiry** | `UPDATE holds … WHERE status = 'active' AND expires_at > clock_timestamp()` | Yes, by the database clock |
 | **Nothing happens to an aired break** | `expires_at` is capped at the earliest `airs_at`, so the confirm check covers airing too. Hold, preempt, cancel and makegood check `airs_at` under the break lock → `409 break_aired` | Holds and preemption yes, cancel in code |
-| Spots per week on a line | Counted under the line's row lock; makegood replacements don't count | Code |
+| A makegood hold ends only through its offer | Confirm and release refuse it: `409 invalid_state` | Code |
+| Spots per week on a line | Counted under the line's row lock. A preempted spot still counts, its makegood doesn't | Code |
 | Every spot change is in the history | Two statement-level triggers on `spots` (`AFTER INSERT` and `AFTER UPDATE`: Postgres doesn't allow transition tables on a combined one) write `spot_history` in the same transaction | Yes |
 
 The history's actor, reason and trace id come from `SET LOCAL ads.*`, set by the unit of work. If
@@ -292,19 +297,22 @@ exactly one may win. Some of those requests also hold 19 other breaks.
 | **D. Advisory lock** | `pg_advisory_xact_lock(hash(break_id))` | Same queueing as A | Only if every writer remembers it; there is a row to lock |
 | E. SERIALIZABLE | SSI over any of the above | `40001` aborts grow with contention | Buys nothing when the conflict is one known row |
 
-All five are correct when used everywhere. The phase 2 benchmark runs A–D on the same workload and
-records the numbers in `docs/contention.md`. If C clearly wins on single-break holds it becomes a
-fast path for them, falling back to the full path when it updates 0 rows.
+All five are correct when used everywhere. [contention.md](contention.md) has the numbers for A–D:
+on the full booking flow A, C and D are equal within a few percent, because the commit dominates the
+time under the lock, and B is 15 times slower. So C didn't earn a fast path.
 
 ### 7.2 The pick: ordered row locks + a guarded set-based update, at READ COMMITTED
 
 Every change to a break's seconds goes through one write path:
 
 ```sql
--- 1. Lock every break the request touches, in id order. A missing row has aired: 409 break_aired.
+-- 1. Lock every break the request touches, in id order.
 SELECT id, capacity_seconds, booked_seconds, airs_at FROM booking.breaks
-WHERE id = ANY(:break_ids) AND airs_at > clock_timestamp()
-ORDER BY id FOR UPDATE;
+WHERE id = ANY(:break_ids) ORDER BY id FOR UPDATE;
+
+--    Then read the time once. Not in the query above: its WHERE runs before the wait for the lock,
+--    and isn't checked again if the row didn't change. airs_at <= now: 409 break_aired.
+SELECT clock_timestamp();
 
 -- 2. Give back the seconds of expired holds in these breaks (section 8.2).
 
@@ -354,7 +362,9 @@ seconds back.
 
 **Expiry is decided by the clock, not the sweeper.** Confirm checks `expires_at` against the
 database clock under the hold's row lock, so *who may confirm* is exact. Only the return of
-*capacity* can lag.
+*capacity* can lag. One clock decides, so app servers may disagree about the time. If the database's
+own clock jumps back (Docker Desktop's does, by up to 2 s under load), an expired hold can become
+confirmable again, but only while its seconds are still its own.
 
 ### 8.1 Sweeper vs a durable timer per hold
 
@@ -438,7 +448,8 @@ spot with no open offer and no accepted or rejected one, so an expired offer put
 
 Traffic or an agent creates offers by hand (phase 3); the makegood planner proposes them
 automatically (phase 4): the first break by `airs_at`, then `id`, in the line's daypart and flight
-that has room and no separation conflict. It tries at most 5 candidates, each in its own savepoint
+that has room and no separation conflict, and airs at least 24 hours from now so the buyer can
+answer. It tries at most 5 candidates, each in its own savepoint
 (so only one break is locked at a time); none left → the spot stays on the backlog.
 
 ## 10. Events and background work
@@ -457,7 +468,9 @@ is **effectively once** for effects in the consumer's own database, which is all
 3. `UPDATE outbox SET published_at = now() WHERE id = ANY(:sent)`.
 
 A crash between 2 and 3 re-sends; the inbox removes the duplicate. The publisher is a port with an
-ElasticMQ adapter (SQS-compatible, no account).
+ElasticMQ adapter (SQS-compatible, no account). The adapter knows which queue wants which event type;
+a type without a subscriber counts as published. If the queue refuses anything, the loop fails, shows
+up in its age metric and slows down, up to 30 s between tries.
 
 ### 10.2 Consumer and inbox
 
@@ -470,6 +483,9 @@ receive → begin → INSERT INTO inbox … ON CONFLICT DO NOTHING
 error → rollback; retryable     → redelivered after a jittered backoff, DLQ after 5 receives
                   not retryable → straight to the DLQ
 ```
+
+A handler takes one message at a time, so its time limit (10 s) really is shorter than the visibility
+timeout (30 s). An error of a type we don't know counts as not retryable.
 
 The planner re-reads the spot instead of trusting message order. If an offer already exists (made by
 hand meanwhile), it does nothing; the one-open-offer index is its second guard.
@@ -511,7 +527,7 @@ for drift. Consumers must not rely on order.
 | **Hold-expiry storm** | Avails look full for a few seconds; bookings reclaim at once | Set-based sweeps with `SKIP LOCKED`; reclaim | Drill: 10k holds, one `expires_at` |
 | **Deadlock** | An invisible retry, or a 503 after 3 | One lock order behind helpers; alert on any | Phase 2 test; drill |
 | **A code path loses the guard** | A 500, never an oversell | The capacity `CHECK` (`23514`) | Drill |
-| **A migration locks `breaks`** | Every booking stalls | Migration `lock_timeout` with retry, `CONCURRENTLY`, `NOT VALID` then `VALIDATE`, expand then contract; Squawk | Drill |
+| **A migration locks `breaks`** | Bookings wait up to 500 ms per try | `lock_timeout` 500 ms, well below the bookings' 2 s, retried by `ads migrate`; `CONCURRENTLY`, `NOT VALID` then `VALIDATE`, expand then contract; Squawk | Drill |
 | **Postgres down or pool exhausted** | `503 dependency_unavailable` | `pool_timeout` 2 s instead of hanging; one connection budget | Phase 1 (`/readyz`); the rest in later.md |
 | **Worker down** | Confirm still exact, offers and events wait | Reclaim; the outbox keeps events; loop-age alert | Phase 4: stop and restart |
 | **Two copies of a loop** | Nothing | Every loop tolerates overlap | Phases 2 and 4 |
@@ -538,19 +554,23 @@ Routes under `/v1/booking`, JSON. The OpenAPI document is committed and checked 
 - **Auth:** `Authorization: Bearer <api key>`, stored hashed with a role (`ae`, `traffic`, `agent`).
   Real identity later replaces one FastAPI dependency.
 - **Errors:** RFC 9457 with a stable `code`, `retryable` and details an agent can act on.
-  `409`: `break_full`, `separation_conflict`, `break_aired`, `break_outside_line` (daypart or
+  `409`: `break_full`, `separation_conflict`, `position_taken`, `break_aired`, `break_outside_line` (daypart or
   flight), `spots_per_week_exceeded`, `preemption_not_possible`, `offer_exists`, `invalid_state`.
-  Others: `hold_expired` 410, `validation_failed` and `idempotency_key_reused` 422, `not_found` 404,
-  `request_too_large` 413, `lock_timeout` and `dependency_unavailable` 503 (the retryable ones).
+  Others: `internal_error` 500 (a bug on our side, never with its details), `hold_expired` 410, `validation_failed` and `idempotency_key_reused` 422, `not_found` 404, `unauthenticated` 401, `forbidden` 403,
+  `request_too_large` 413, `lock_timeout`, `dependency_unavailable` and `request_timeout` 503 (the retryable ones).
 - **Idempotency keys**, required on every `POST`: `(client_id, key)`, a hash of the request, the
   response, and an expiry of 24 h. The key row is inserted **in the booking's own transaction**, so a
   concurrent duplicate waits for the first and replays it. Domain errors are stored too: the work
   runs in a savepoint and the key commits with the error. 5xx responses aren't stored.
-- **Lists** use keyset cursors, never offsets. **Body size** is counted while it's received.
+- **Lists** use keyset cursors, never offsets. Avails aren't paged: the range is at most 35 days. **Body size** is counted while it's received.
 
-**Observability.** structlog JSON logs with `trace_id`; OpenTelemetry to `grafana/otel-lgtm`. The
+**Observability.** structlog JSON logs with `trace_id`; OpenTelemetry to `grafana/otel-lgtm`, with
+one dashboard and the alerts below as code in `docker/grafana/`. `ADS_OTEL_TRACE_RATIO` samples
+traces (all of them by default, 1 in 10 under load), because tracing took a third of the
+API's CPU time per booking (profiled locally, not committed). The
 outbox row and the message carry `traceparent`, so one trace runs from a preemption request to the
-makegood offer it caused. Gauges are set for every label value on each collection, 0 when empty.
+makegood offer it caused. Gauges are set for every label value on each collection, 0 when empty,
+and every worker process reports them, so a hung one is noticed.
 
 | Metric | Phase | Alert |
 | --- | --- | --- |
@@ -562,6 +582,8 @@ makegood offer it caused. Gauges are set for every label value on each collectio
 | `worker_loop_last_success_age_seconds{loop}` | 2 | > 60 s + 3 × interval |
 | `makegood_backlog` | 3 | — |
 | `outbox_lag_seconds`, `dlq_depth` | 4 | > 30 s; > 0 |
+
+One more alert uses OpenTelemetry's own HTTP metric: any `500`.
 
 ## 13. Module boundaries and config
 
@@ -592,14 +614,14 @@ first two checks exist from phase 1; the others arrive with their settings, in p
 
 - the connection budget in section 3 (process counts are settings too);
 - `lock_timeout < statement_timeout <` request timeout (2 s, 5 s, 15 s);
-- sweeper interval ≤ minimum hold TTL / 4;
+- sweeper interval ≤ 15 s, a quarter of the minimum hold TTL;
 - the consumer's time limit `<` the queue's visibility timeout; inbox retention ≥ queue retention.
 
 ## 14. Key decisions
 
 | Decision | Why | Given up |
 | --- | --- | --- |
-| Ordered row locks + guarded update, READ COMMITTED | No retry loop in the common case; a stable view of the break; a `CHECK` behind it | Option C's fast path, unless the benchmark earns it |
+| Ordered row locks + guarded update, READ COMMITTED | No retry loop in the common case; a stable view of the break; a `CHECK` behind it | Option C's fast path: the benchmark showed no gain worth a second write path |
 | Separation as a deferrable exclusion constraint | Allows bookends, refuses competitors, and lets a bumper replace its competitor in one transaction | GiST upkeep on every spot insert (the benchmark includes it) |
 | Preempting confirms at once, on its own endpoint | A free hold can't destroy a paid booking | No "hold while I check with the buyer" for a preempting spot |
 | Orders and lines can't be edited | Copies on spots can't go stale; no `If-Match` or versions needed | Corrections mean cancelling and rebooking |

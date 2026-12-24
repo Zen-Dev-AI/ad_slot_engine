@@ -1,0 +1,161 @@
+# The alerts of design section 12. No contact point: they show up in Grafana.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: booking
+    folder: Ad sales
+    interval: 10s
+    rules:
+      - uid: ads_invariant
+        title: "A booking invariant is broken"
+        for: 0s
+        noDataState: OK
+        condition: over
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model: { refId: value, instant: true, expr: "max(booking_capacity_violations) + max(booking_counter_drift_breaks) + max(booking_separation_violations)" }
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions: [{ evaluator: { type: gt, params: [0] } }]
+      - uid: ads_deadlock
+        title: "A deadlock was retried"
+        for: 0s
+        noDataState: OK
+        condition: over
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model: { refId: value, instant: true, expr: "sum(increase(booking_tx_retries_total[5m])) or vector(0)" }
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions: [{ evaluator: { type: gt, params: [0] } }]
+      - uid: ads_lock_wait
+        title: "p99 wait for row locks is over 500 ms"
+        for: 1m
+        noDataState: OK
+        condition: over
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model: { refId: value, instant: true, expr: "histogram_quantile(0.99, sum by (le) (rate(booking_lock_wait_seconds_bucket[1m])))" }
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions: [{ evaluator: { type: gt, params: [0.5] } }]
+      - uid: ads_hold_expiry
+        title: "Expired holds aren't given back"
+        for: 0s
+        noDataState: OK
+        condition: over
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model: { refId: value, instant: true, expr: "max(hold_expiry_lag_seconds)" }
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions: [{ evaluator: { type: gt, params: [30] } }]
+      - uid: ads_loop_age
+        title: "A worker loop has stopped"
+        for: 0s
+        noDataState: OK
+        condition: over
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model: { refId: value, instant: true, expr: "max(worker_loop_last_success_age_seconds{loop!~\"purge|invariant_check\"})" }
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions: [{ evaluator: { type: gt, params: [75] } }]
+      - uid: ads_slow_loop_age
+        title: "A slow worker loop has stopped"
+        for: 0s
+        noDataState: OK
+        condition: over
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model: { refId: value, instant: true, expr: "max(worker_loop_last_success_age_seconds{loop=\"purge\"}) > 10860 or max(worker_loop_last_success_age_seconds{loop=\"invariant_check\"}) > 240" }
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions: [{ evaluator: { type: gt, params: [0] } }]
+      - uid: ads_outbox_lag
+        title: "Events aren't being published"
+        for: 0s
+        noDataState: OK
+        condition: over
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model: { refId: value, instant: true, expr: "max(outbox_lag_seconds)" }
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions: [{ evaluator: { type: gt, params: [30] } }]
+      - uid: ads_dead_letters
+        title: "There are dead letters"
+        for: 0s
+        noDataState: OK
+        condition: over
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model: { refId: value, instant: true, expr: "max(dlq_depth)" }
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions: [{ evaluator: { type: gt, params: [0] } }]
+      - uid: ads_server_errors
+        title: "The API answers 500"
+        for: 0s
+        noDataState: OK
+        condition: over
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model: { refId: value, instant: true, expr: "sum(increase(http_server_request_duration_seconds_count{http_response_status_code=\"500\"}[5m])) or vector(0)" }
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions: [{ evaluator: { type: gt, params: [0] } }]

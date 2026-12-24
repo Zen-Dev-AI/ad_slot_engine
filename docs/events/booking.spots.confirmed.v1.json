@@ -1,0 +1,117 @@
+{
+  "$defs": {
+    "SpotRef": {
+      "properties": {
+        "spot_id": {
+          "format": "uuid",
+          "title": "Spot Id",
+          "type": "string"
+        },
+        "break_id": {
+          "format": "uuid",
+          "title": "Break Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spot_id",
+        "break_id"
+      ],
+      "title": "SpotRef",
+      "type": "object"
+    },
+    "SpotsConfirmed": {
+      "properties": {
+        "order_line_id": {
+          "format": "uuid",
+          "title": "Order Line Id",
+          "type": "string"
+        },
+        "hold_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None when booked by preempting",
+          "title": "Hold Id"
+        },
+        "spots": {
+          "items": {
+            "$ref": "#/$defs/SpotRef"
+          },
+          "title": "Spots",
+          "type": "array"
+        }
+      },
+      "required": [
+        "order_line_id",
+        "hold_id",
+        "spots"
+      ],
+      "title": "SpotsConfirmed",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "specversion": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Specversion",
+      "type": "string"
+    },
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "source": {
+      "default": "ad-sales/booking",
+      "title": "Source",
+      "type": "string"
+    },
+    "type": {
+      "title": "Type",
+      "type": "string",
+      "const": "booking.spots.confirmed.v1"
+    },
+    "time": {
+      "format": "date-time",
+      "title": "Time",
+      "type": "string"
+    },
+    "datacontenttype": {
+      "const": "application/json",
+      "default": "application/json",
+      "title": "Datacontenttype",
+      "type": "string"
+    },
+    "traceparent": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Traceparent"
+    },
+    "data": {
+      "$ref": "#/$defs/SpotsConfirmed"
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "time",
+    "data"
+  ],
+  "title": "booking.spots.confirmed.v1",
+  "type": "object"
+}

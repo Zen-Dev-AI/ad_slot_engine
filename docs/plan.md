@@ -52,7 +52,8 @@ pinned at bootstrap after checking current docs.
   and line creation; API keys, problem errors, size limit, cursors, idempotency keys; `/avails`;
   hold, confirm, release, cancel; the lock helpers and retry decorator; `free_expired` in the
   sweeper and in reclaim; the loop runner with `hold_sweeper`, `purge` and `invariant_check`; the
-  phase 2 metrics in design section 12; `bench/contention.py` with options A–D.
+  phase 2 metrics in design section 12; `bench/contention.py` with options A–D on the full booking
+  flow, and a pgbench script comparing A and C on the database alone.
 - **Tests:**
   - **constraints:** the violating row written directly for each one, including preemption order,
     fixed, notice and airing; history rows for set-based inserts and updates;
@@ -139,5 +140,9 @@ pinned at bootstrap after checking current docs.
 | Phase | Status |
 | --- | --- |
 | 0. Design | Done: revision 3 approved 2026-12-23 |
-| 1. Bootstrap | Built, in review on `phase-1-bootstrap`; not yet run in GitHub Actions |
-| 2–6 | Not started |
+| 1. Bootstrap | Done 2026-12-23 |
+| 2. Holds and contention | Done 2026-12-23 |
+| 3. Preemption and makegoods | Done 2026-12-23 |
+| 4. Outbox and the makegood planner | Done 2026-12-23 |
+| 5. Load test and break it | Done 2026-12-23 |
+| 6. Write it up | Written 2026-12-23; the 5-minute walkthrough is still to rehearse |

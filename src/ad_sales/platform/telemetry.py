@@ -6,6 +6,7 @@ collector.
 
 import logging
 import os
+import socket
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -56,13 +57,25 @@ class Telemetry:
         from opentelemetry.sdk.resources import Resource  # noqa: PLC0415
         from opentelemetry.sdk.trace import TracerProvider  # noqa: PLC0415
         from opentelemetry.sdk.trace.export import BatchSpanProcessor  # noqa: PLC0415
+        from opentelemetry.sdk.trace.sampling import (  # noqa: PLC0415
+            ParentBased,
+            TraceIdRatioBased,
+        )
 
         base = settings.otel_endpoint.rstrip("/")
         resource = Resource.create(
-            {"service.name": service_name, "deployment.environment.name": settings.env}
+            {
+                "service.name": service_name,
+                # Tells processes apart: without it, the counters of 4 API
+                # processes would overwrite each other in Prometheus.
+                "service.instance.id": f"{socket.gethostname()}:{os.getpid()}",
+                "deployment.environment.name": settings.env,
+            }
         )
 
-        tracers = TracerProvider(resource=resource)
+        # The first process decides; the others follow its choice in traceparent.
+        sampler = ParentBased(TraceIdRatioBased(settings.otel_trace_ratio))
+        tracers = TracerProvider(resource=resource, sampler=sampler)
         tracers.add_span_processor(
             BatchSpanProcessor(OTLPSpanExporter(endpoint=f"{base}/v1/traces"))
         )

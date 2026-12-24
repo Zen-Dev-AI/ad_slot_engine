@@ -38,7 +38,7 @@ async def test_timeouts_apply_to_the_transaction_only(
 async def test_an_exception_rolls_back(engine: AsyncEngine, settings: Settings) -> None:
     async def fail_halfway() -> None:
         async with transaction(engine, settings) as conn:
-            await conn.execute(text("CREATE TABLE half_done ()"))
+            await conn.execute(text("CREATE TEMP TABLE half_done ()"))
             raise RuntimeError
 
     with pytest.raises(RuntimeError):

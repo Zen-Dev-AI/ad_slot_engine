@@ -1,0 +1,3196 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ad-sales",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Healthz",
+        "description": "The process is up. Checks no dependency: a restart wouldn't fix Postgres.",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Healthz Healthz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Readyz",
+        "description": "Postgres answers. A load balancer stops routing here when it doesn't.",
+        "operationId": "readyz_readyz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "503": {
+            "description": "Postgres is unreachable"
+          }
+        }
+      }
+    },
+    "/v1/booking/stations": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "List Stations",
+        "operationId": "list_stations_v1_booking_stations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Stations V1 Booking Stations Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/booking/dayparts": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "List Dayparts",
+        "operationId": "list_dayparts_v1_booking_dayparts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Dayparts V1 Booking Dayparts Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/booking/classes-of-time": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "List Classes Of Time",
+        "operationId": "list_classes_of_time_v1_booking_classes_of_time_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Classes Of Time V1 Booking Classes Of Time Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/booking/product-categories": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "List Product Categories",
+        "operationId": "list_product_categories_v1_booking_product_categories_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Product Categories V1 Booking Product Categories Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/booking/advertisers": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "List Advertisers",
+        "operationId": "list_advertisers_v1_booking_advertisers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Advertisers V1 Booking Advertisers Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/booking/avails": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Avails",
+        "operationId": "avails_v1_booking_avails_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "daypart_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Daypart Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "To"
+            }
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                15,
+                30,
+                60
+              ],
+              "type": "integer",
+              "default": 30,
+              "title": "Length"
+            }
+          },
+          {
+            "name": "product_category_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Category Id"
+            }
+          },
+          {
+            "name": "advertiser_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Advertiser Id"
+            }
+          },
+          {
+            "name": "class_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Class Id"
+            }
+          },
+          {
+            "name": "rate_cents",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rate Cents"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AvailView"
+                  },
+                  "title": "Response Avails V1 Booking Avails Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/orders": {
+      "post": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Create Order",
+        "operationId": "create_order_v1_booking_orders_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "List Orders",
+        "operationId": "list_orders_v1_booking_orders_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_OrderView_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/orders/{order_id}": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Get Order",
+        "operationId": "get_order_v1_booking_orders__order_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/orders/{order_id}/lines": {
+      "post": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Create Line",
+        "operationId": "create_line_v1_booking_orders__order_id__lines_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLine"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "List Lines",
+        "operationId": "list_lines_v1_booking_orders__order_id__lines_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LineView"
+                  },
+                  "title": "Response List Lines V1 Booking Orders  Order Id  Lines Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/order-lines/{line_id}": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Get Line",
+        "operationId": "get_line_v1_booking_order_lines__line_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "line_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Line Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/holds": {
+      "post": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Place Hold",
+        "operationId": "place_hold_v1_booking_holds_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceHold"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/holds/{hold_id}": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Get Hold",
+        "operationId": "get_hold_v1_booking_holds__hold_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hold_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Hold Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/holds/{hold_id}/confirm": {
+      "post": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Confirm Hold",
+        "operationId": "confirm_hold_v1_booking_holds__hold_id__confirm_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hold_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Hold Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/holds/{hold_id}/release": {
+      "post": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Release Hold",
+        "operationId": "release_hold_v1_booking_holds__hold_id__release_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hold_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Hold Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/spots": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "List Spots",
+        "operationId": "list_spots_v1_booking_spots_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_line_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Line Id"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_SpotView_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/spots/{spot_id}/history": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Spot History",
+        "operationId": "spot_history_v1_booking_spots__spot_id__history_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "spot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Spot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryEntry"
+                  },
+                  "title": "Response Spot History V1 Booking Spots  Spot Id  History Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/spots/{spot_id}/cancel": {
+      "post": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Cancel Spot",
+        "operationId": "cancel_spot_v1_booking_spots__spot_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "spot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Spot Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpotView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/preemptions": {
+      "post": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Preempt",
+        "operationId": "preempt_v1_booking_preemptions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preempt"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreemptionView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/spots/{spot_id}/makegood-offers": {
+      "post": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Create Offer",
+        "operationId": "create_offer_v1_booking_spots__spot_id__makegood_offers_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "spot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Spot Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOffer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/makegood-offers": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "List Offers",
+        "operationId": "list_offers_v1_booking_makegood_offers_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "offered",
+                "accepted",
+                "rejected",
+                "expired"
+              ],
+              "type": "string",
+              "default": "offered",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_OfferView_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/makegood-offers/{offer_id}": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Get Offer",
+        "operationId": "get_offer_v1_booking_makegood_offers__offer_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Offer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/makegood-offers/{offer_id}/accept": {
+      "post": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Accept Offer",
+        "operationId": "accept_offer_v1_booking_makegood_offers__offer_id__accept_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Offer Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/booking/makegood-offers/{offer_id}/reject": {
+      "post": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Reject Offer",
+        "operationId": "reject_offer_v1_booking_makegood_offers__offer_id__reject_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Offer Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Refused: break_full, separation_conflict, position_taken, break_aired, break_outside_line, spots_per_week_exceeded, preemption_not_possible, offer_exists, invalid_state",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "410": {
+            "description": "hold_expired",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "request_too_large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "validation_failed, idempotency_key_reused",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Retryable: lock_timeout, dependency_unavailable, request_timeout",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AvailView": {
+        "properties": {
+          "break_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Break Id"
+          },
+          "program": {
+            "type": "string",
+            "title": "Program"
+          },
+          "airs_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Airs At"
+          },
+          "broadcast_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Broadcast Date"
+          },
+          "capacity_seconds": {
+            "type": "integer",
+            "title": "Capacity Seconds"
+          },
+          "remaining_seconds": {
+            "type": "integer",
+            "title": "Remaining Seconds"
+          },
+          "separation_conflict": {
+            "type": "boolean",
+            "title": "Separation Conflict"
+          },
+          "fits": {
+            "type": "boolean",
+            "title": "Fits",
+            "description": "Has the seconds, and no competitor is in it"
+          },
+          "winnable_seconds": {
+            "type": "integer",
+            "title": "Winnable Seconds",
+            "description": "Seconds the given class and rate could preempt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "break_id",
+          "program",
+          "airs_at",
+          "broadcast_date",
+          "capacity_seconds",
+          "remaining_seconds",
+          "separation_conflict",
+          "fits",
+          "winnable_seconds"
+        ],
+        "title": "AvailView"
+      },
+      "CreateLine": {
+        "properties": {
+          "daypart_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Daypart Id"
+          },
+          "class_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Class Id"
+          },
+          "flight_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Flight Start"
+          },
+          "flight_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Flight End",
+            "description": "Inclusive"
+          },
+          "length_seconds": {
+            "type": "integer",
+            "enum": [
+              15,
+              30,
+              60
+            ],
+            "title": "Length Seconds"
+          },
+          "spots_per_week": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Spots Per Week"
+          },
+          "rate_cents": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Rate Cents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "daypart_id",
+          "class_id",
+          "flight_start",
+          "flight_end",
+          "length_seconds",
+          "spots_per_week",
+          "rate_cents"
+        ],
+        "title": "CreateLine"
+      },
+      "CreateOffer": {
+        "properties": {
+          "break_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Break Id"
+          },
+          "ttl_seconds": {
+            "type": "integer",
+            "maximum": 604800.0,
+            "minimum": 60.0,
+            "title": "Ttl Seconds",
+            "default": 259200
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "break_id"
+        ],
+        "title": "CreateOffer"
+      },
+      "CreateOrder": {
+        "properties": {
+          "advertiser_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Advertiser Id"
+          },
+          "product_category_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Product Category Id"
+          },
+          "agency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agency"
+          },
+          "estimate_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate Number"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "advertiser_id",
+          "product_category_id"
+        ],
+        "title": "CreateOrder"
+      },
+      "HistoryEntry": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "from_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Status"
+          },
+          "to_status": {
+            "type": "string",
+            "title": "To Status"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "at",
+          "from_status",
+          "to_status",
+          "actor",
+          "reason",
+          "trace_id"
+        ],
+        "title": "HistoryEntry"
+      },
+      "HoldView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "order_line_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Line Id"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "spots": {
+            "items": {
+              "$ref": "#/components/schemas/SpotView"
+            },
+            "type": "array",
+            "title": "Spots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "order_line_id",
+          "purpose",
+          "status",
+          "expires_at",
+          "spots"
+        ],
+        "title": "HoldView"
+      },
+      "LineView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "daypart_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Daypart Id"
+          },
+          "class_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Class Id"
+          },
+          "flight_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Flight Start"
+          },
+          "flight_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Flight End"
+          },
+          "length_seconds": {
+            "type": "integer",
+            "title": "Length Seconds"
+          },
+          "spots_per_week": {
+            "type": "integer",
+            "title": "Spots Per Week"
+          },
+          "rate_cents": {
+            "type": "integer",
+            "title": "Rate Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "order_id",
+          "daypart_id",
+          "class_id",
+          "flight_start",
+          "flight_end",
+          "length_seconds",
+          "spots_per_week",
+          "rate_cents"
+        ],
+        "title": "LineView"
+      },
+      "OfferView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "preempted_spot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Preempted Spot Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "hold": {
+            "$ref": "#/components/schemas/HoldView",
+            "description": "The replacement, held until it expires"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "preempted_spot_id",
+          "status",
+          "hold"
+        ],
+        "title": "OfferView"
+      },
+      "OrderView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "advertiser_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Advertiser Id"
+          },
+          "product_category_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Product Category Id"
+          },
+          "agency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agency"
+          },
+          "estimate_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "advertiser_id",
+          "product_category_id",
+          "agency",
+          "estimate_number"
+        ],
+        "title": "OrderView"
+      },
+      "Page_OfferView_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OfferView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[OfferView]"
+      },
+      "Page_OrderView_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[OrderView]"
+      },
+      "Page_SpotView_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SpotView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[SpotView]"
+      },
+      "PlaceHold": {
+        "properties": {
+          "order_line_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Line Id"
+          },
+          "spots": {
+            "items": {
+              "$ref": "#/components/schemas/SpotRequest"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Spots"
+          },
+          "ttl_seconds": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 60.0,
+            "title": "Ttl Seconds",
+            "default": 900
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order_line_id",
+          "spots"
+        ],
+        "title": "PlaceHold"
+      },
+      "Preempt": {
+        "properties": {
+          "order_line_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Line Id"
+          },
+          "break_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Break Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order_line_id",
+          "break_ids"
+        ],
+        "title": "Preempt"
+      },
+      "PreemptionView": {
+        "properties": {
+          "spots": {
+            "items": {
+              "$ref": "#/components/schemas/SpotView"
+            },
+            "type": "array",
+            "title": "Spots"
+          },
+          "preempted": {
+            "items": {
+              "$ref": "#/components/schemas/SpotView"
+            },
+            "type": "array",
+            "title": "Preempted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spots",
+          "preempted"
+        ],
+        "title": "PreemptionView"
+      },
+      "SpotRequest": {
+        "properties": {
+          "break_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Break Id"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "any",
+              "first",
+              "last"
+            ],
+            "title": "Position",
+            "default": "any"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "break_id"
+        ],
+        "title": "SpotRequest"
+      },
+      "SpotView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "order_line_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Line Id"
+          },
+          "break_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Break Id"
+          },
+          "hold_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hold Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "position": {
+            "type": "string",
+            "title": "Position"
+          },
+          "length_seconds": {
+            "type": "integer",
+            "title": "Length Seconds"
+          },
+          "airs_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Airs At"
+          },
+          "rate_cents": {
+            "type": "integer",
+            "title": "Rate Cents"
+          },
+          "preempted_by_spot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preempted By Spot Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "order_line_id",
+          "break_id",
+          "hold_id",
+          "status",
+          "position",
+          "length_seconds",
+          "airs_at",
+          "rate_cents",
+          "preempted_by_spot_id"
+        ],
+        "title": "SpotView"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

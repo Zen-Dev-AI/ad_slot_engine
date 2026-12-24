@@ -1,0 +1,133 @@
+{
+  "scenario": "wide_holds",
+  "commit": "062ed82",
+  "started": "2026-12-23T21:53:27+00:00",
+  "settings": {
+    "api_processes": "4"
+  },
+  "k6": {
+    "outcomes{op:release,outcome:dependency_unavailable}": {
+      "count": 23,
+      "rate": 0.9251450089382081
+    },
+    "outcomes": {
+      "count": 554,
+      "rate": 22.283927606598574
+    },
+    "outcomes{op:release,outcome:request_timeout}": {
+      "rate": 0,
+      "count": 0
+    },
+    "outcomes{op:release,outcome:internal_error}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:release,outcome:ok}": {
+      "count": 25,
+      "rate": 1.0055924010197914
+    },
+    "http_req_duration{name:hold}": {
+      "count": 500,
+      "min": 469.4743,
+      "med": 1924.5086999999999,
+      "p(95)": 4915.6508300000005,
+      "p(99)": 5832.972067999999,
+      "max": 6505.142
+    },
+    "outcomes{op:release,outcome:deadlock}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:release,outcome:no_response}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:deadlock}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:request_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "http_req_duration{expected_response:true}": {
+      "min": 262.735,
+      "med": 2011.7979,
+      "p(95)": 5041.231889999999,
+      "p(99)": 5895.939353999999,
+      "max": 6086.1351,
+      "count": 79
+    },
+    "http_req_duration": {
+      "max": 6505.142,
+      "count": 554,
+      "min": 262.735,
+      "med": 1912.31455,
+      "p(95)": 4922.980485000001,
+      "p(99)": 5836.8446220000005
+    },
+    "outcomes{op:hold,outcome:statement_timeout}": {
+      "rate": 0,
+      "count": 0
+    },
+    "http_req_failed": {
+      "rate": 0.8574007220216606,
+      "passes": 475,
+      "fails": 79
+    },
+    "outcomes{op:hold,outcome:dependency_unavailable}": {
+      "count": 365,
+      "rate": 14.681649054888954
+    },
+    "outcomes{op:release,outcome:lock_timeout}": {
+      "count": 6,
+      "rate": 0.2413421762447499
+    },
+    "http_req_duration{name:release}": {
+      "p(95)": 5414.344834999998,
+      "p(99)": 5784.472513,
+      "max": 5842.2944,
+      "count": 54,
+      "min": 262.735,
+      "med": 1897.54865
+    },
+    "outcomes{op:release,outcome:statement_timeout}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:internal_error}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:lock_timeout}": {
+      "count": 81,
+      "rate": 3.258119379304124
+    },
+    "outcomes{op:hold,outcome:no_response}": {
+      "count": 0,
+      "rate": 0
+    },
+    "outcomes{op:hold,outcome:ok}": {
+      "count": 54,
+      "rate": 2.172079586202749
+    }
+  },
+  "events": {
+    "events": 384,
+    "p50_s": 0.407,
+    "p99_s": 2.54,
+    "max_s": 3.563
+  },
+  "invariants": {
+    "breaks over capacity": 0,
+    "counter differs from the spots": 0,
+    "competitors in one break": 0,
+    "illegal preemptions": 0,
+    "spots that disagree with their hold": 0,
+    "lines over their weekly spots": 0,
+    "spots with two accepted makegoods": 0,
+    "preemptions without exactly one event": 0,
+    "events still unpublished": 0,
+    "preemptions the planner never handled": 0
+  }
+}

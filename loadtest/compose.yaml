@@ -1,0 +1,16 @@
+# The whole app for load tests, next to the development stack and never in it:
+# its own project name, volumes and host ports. `just load up` starts it.
+name: ads-load
+
+services:
+  postgres:
+    ports: !override ["127.0.0.1:5436:5432"]
+  elasticmq:
+    ports: !override ["127.0.0.1:9335:9324"]
+  otel-lgtm:
+    ports: !override ["127.0.0.1:3011:3000"]
+  worker:
+    environment: { ADS_OTEL_TRACE_RATIO: "0.1" }
+  api:
+    environment: { ADS_OTEL_TRACE_RATIO: "0.1" }
+    ports: !override ["127.0.0.1:8011:8010"]
