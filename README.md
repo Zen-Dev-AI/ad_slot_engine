@@ -8,7 +8,11 @@ Python 3.14, FastAPI, Postgres 18, one modular monolith. A learning project, bui
 
 ![The demo page: 100 buyers want one break with room for 4, and 4 get a spot](docs/img/demo.jpg)
 
-_The demo page, at `/demo` in development: 100 buyers ask for the same break at the same moment._
+_The demo, at `/demo` in development: 100 buyers ask for the same break at the same moment._
+
+![One line per buyer: they wait for the row lock, and only one has it at a time](docs/img/how-it-works.jpg)
+
+_The same moment from the inside, at `/demo/how-it-works`: the row lock has one owner at a time._
 
 ## The problem
 

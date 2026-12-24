@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works: booking demo</title>
+<link rel="stylesheet" href="/demo/shared.css">
+<style>
+  :root {
+    --wait: light-dark(#d9622b, #d9713f);
+    --lock: light-dark(#2a6fc9, #5c9bea);
+    --won: light-dark(#12734d, #3fae7d);
+  }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 24px; }
+  @media (max-width: 600px) { main { padding: 16px; } }
+  .panel { padding: 20px; margin-bottom: 20px; }
+  .panel > p { max-width: 72ch; }
+  h2 { font-size: 18px; }
+  h3 { font-size: 15px; margin: 16px 0 8px; }
+
+  .counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 16px 0 12px; }
+  @media (max-width: 600px) { .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .counts strong { display: block; font-size: 24px; line-height: 1.2; }
+  .counts span { font-size: 13px; color: var(--muted); }
+  .chart { position: relative; }
+  .request { position: relative; height: 5px; }
+  .request:hover { background: var(--track); }
+  .request i { position: absolute; top: 0; height: 4px; min-width: 1px; background: var(--c); }
+  .future { position: absolute; inset: 0 0 0 auto; pointer-events: none;
+    background: color-mix(in srgb, var(--panel) 88%, transparent); border-left: 1px solid var(--ink); }
+  .axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
+    border-top: 1px solid var(--line); padding-top: 4px; }
+  .play { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+  .play input { flex: 1; min-width: 0; padding: 0; }
+  #readout { min-height: 1.45em; margin: 10px 0 0; }
+  details { margin-top: 12px; } summary { cursor: pointer; }
+  .scroll { max-height: 320px; overflow: auto; margin-top: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); }
+  th { position: sticky; top: 0; background: var(--panel); }
+
+  .cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 800px) { .cases { grid-template-columns: minmax(0, 1fr); } }
+  .cases button { text-align: left; display: grid; gap: 2px; align-content: start; padding: 10px 12px; }
+  .cases button[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .cases small { color: var(--muted); font-size: 13px; }
+  .slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  @media (max-width: 600px) { .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .slot { border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 14px;
+    background: var(--track); min-height: 118px; display: grid; gap: 2px; align-content: start; }
+  .slot small { font-size: 13px; color: var(--muted); }
+  .slot .why { margin-top: 6px; font-size: 13px; }
+  .slot.out { background: none; border: 1px dashed var(--other); }
+  .slot.out strong { text-decoration: line-through; }
+  .slot.new { border: 2px solid var(--won); background: var(--panel); }
+  .slot.wide { grid-column: span 2; }
+  @media (prefers-reduced-motion: no-preference) {
+    .slot.new { animation: arrive .45s ease-out; }
+    @keyframes arrive { from { transform: translateY(-24px); opacity: 0; } }
+  }
+
+  .step { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr) 76px; gap: 16px;
+    padding: 10px 0; border-top: 1px solid var(--line); align-items: center; }
+  .step small { display: block; color: var(--muted); font-size: 13px; }
+  .step .num { text-align: right; }
+  .lane { position: relative; height: 12px; }
+  .lane::before { content: ""; position: absolute; inset: 5px 0 auto; height: 1px; background: var(--line); }
+  .lane i { position: absolute; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--lock); }
+  @media (max-width: 600px) { .step { grid-template-columns: minmax(0, 1fr) 76px; } .lane { display: none; } }
+  .swap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .swap > div { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+  .swap small { display: block; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Commercial breaks</h1>
+  <nav aria-label="Demo pages">
+    <a href="/demo">Book</a>
+    <a href="/demo/how-it-works" aria-current="page">How it works</a>
+  </nav>
+</header>
+<div id="problem" role="alert" hidden></div>
+<main>
+  <section class="panel" aria-labelledby="t1">
+    <h2 id="t1">Contention: 100 buyers, one break</h2>
+    <p>The break has room for 4 spots. Each booking first locks the break's row in Postgres, so
+      bookings of one break happen one at a time and the last seconds can't be sold twice.</p>
+    <button class="main" id="race" disabled>Send 100 buyers</button>
+    <div id="raced" hidden></div>
+  </section>
+
+  <section class="panel" aria-labelledby="t2">
+    <h2 id="t2">Bumping: who loses the spot</h2>
+    <p>This break is full and airs within a week. Pick who wants in. A competitor has to go first,
+      then the lowest class, then the lowest price.</p>
+    <div class="cases" id="cases"></div>
+    <h3 id="place">The break</h3>
+    <div class="slots" id="slots"></div>
+    <p id="verdict" role="status" style="margin:12px 0 0"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="t3">
+    <h2 id="t3">Makegood: the bumped buyer gets an offer</h2>
+    <p>Nobody has to remember the bumped buyer. The bump saves an event, and a worker turns it into
+      an offer for another break, with the seconds already held.</p>
+    <div id="path"><button id="follow" disabled>Bump a spot and follow it</button></div>
+  </section>
+</main>
+<script type="module">
+import { $, call, get, h, money, post, REFUSED, reference } from "/demo/shared.js";
+
+const DAY = 864e5;
+const ref = {};
+let station, daypart;
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const classId = (code) => ref.classes.find((c) => c.station_id === station.id && c.code === code).id;
+const when = (iso) => new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short",
+  day: "numeric", hour: "numeric", minute: "2-digit", timeZone: station.time_zone }).format(new Date(iso));
+const dot = (color) => h("span", { class: "dot", style: `--c:${color}` });
+
+function fail(error) {
+  const hint = error.code === "unauthenticated" || !ref.stations?.length
+    ? "Is the database seeded? Run `just seed`." : "Try again.";
+  $("problem").textContent = `That didn't work: ${REFUSED[error.code] ?? error.message}. ${hint}`;
+  $("problem").hidden = false;
+}
+
+/** A break nobody has booked, airing between these days from now. */
+async function emptyBreak(fromDay, toDay) {
+  const at = (n) => new Date(Date.now() + n * DAY).toISOString();
+  const avails = await get(`/avails?${new URLSearchParams({ daypart_id: daypart.id, from: at(fromDay), to: at(toDay) })}`);
+  const empty = avails.filter((b) => b.remaining_seconds === b.capacity_seconds && b.capacity_seconds === 120);
+  if (!empty.length) throw new Error("no empty break left in these days");
+  return empty[Math.floor(Math.random() * empty.length)];
+}
+
+// --- contention ------------------------------------------------------------
+
+let race = null;
+
+async function runRace() {
+  $("race").disabled = true;
+  $("race").textContent = "Sending…";
+  try {
+    const day = 30 + Math.floor(Math.random() * 200);
+    const target = await emptyBreak(day, day + 3);
+    const result = await call("POST", "/demo/rush", { body: {
+      break_id: target.break_id, daypart_id: daypart.id, class_id: classId("IP") } });
+    $("problem").hidden = true;
+    drawRace(result, target);
+  } catch (error) { fail(error); }
+  $("race").disabled = false;
+  $("race").textContent = "Send 100 buyers";
+}
+
+function drawRace({ ms: end, answers }, target) {
+  if (race) cancelAnimationFrame(race.frame);
+  const pct = (ms) => `${(100 * ms) / end}%`;
+  const bar = (from, to, color) => from != null && to != null
+    && h("i", { style: `--c:${color};left:${pct(from)};width:${pct(to - from)}` });
+  const won = answers.filter((a) => a.outcome === "ok");
+  const others = answers.filter((a) => a.outcome !== "ok" && a.outcome !== "break_full").length;
+  const pool = Math.max(...answers.map((a) => answers.filter((b) =>
+    b.connected_ms != null && b.connected_ms <= a.connected_ms && a.connected_ms < b.ms).length));
+  const says = (a) => (a.outcome === "ok" ? "got a spot" : `refused, ${REFUSED[a.outcome] ?? a.outcome}`);
+  const r = (n) => (n == null ? "–" : Math.round(n));
+  const describe = (a, i) => `Answer ${i + 1}, ${a.advertiser}: ${says(a)}. `
+    + (a.locked_ms == null ? `Answered after ${r(a.ms)} ms, without the lock.`
+      : `Waited ${r(a.connected_ms)} ms for a connection and ${r(a.locked_ms - a.connected_ms)} ms for the lock, `
+        + `then held it for ${(a.unlocked_ms - a.locked_ms).toFixed(1)} ms`
+        + (a.ms > a.unlocked_ms ? ` and saved the answer in ${(a.ms - a.unlocked_ms).toFixed(1)} ms.` : "."));
+
+  const count = (label) => { const n = h("strong", { class: "num" }, "0"); return [n, h("div", {}, n, h("span", {}, label))]; };
+  const [queued, c1] = count("wait for a connection");
+  const [waiting, c2] = count("wait for the lock");
+  const [holding, c3] = count("has the lock");
+  const [saving, c4] = count("freed it, save the answer");
+  const [done, c5] = count("have an answer");
+  const future = h("div", { class: "future" });
+  const readout = h("p", { id: "readout", class: "muted" }, "Point at a line to read it.");
+  const slider = h("input", { type: "range", min: 0, max: 1000, value: 0, "aria-label": "Time" });
+  const clock = h("span", { class: "num muted", style: "min-width:64px;text-align:right" });
+  const play = h("button", {}, "Pause");
+  const rows = answers.map((a, i) => h("div", { class: "request", onpointerenter: () => { readout.textContent = describe(a, i); } },
+    bar(a.connected_ms, a.locked_ms ?? a.ms, "var(--wait)"),
+    bar(a.locked_ms, a.unlocked_ms, a.outcome === "ok" ? "var(--won)" : "var(--lock)"),
+    bar(a.unlocked_ms, a.ms, "var(--other)")));
+
+  function show(t) {
+    const sum = (test) => answers.filter(test).length;
+    queued.textContent = sum((a) => t < (a.connected_ms ?? a.ms));
+    waiting.textContent = sum((a) => a.connected_ms != null && a.connected_ms <= t && t < (a.locked_ms ?? a.ms));
+    holding.textContent = sum((a) => a.locked_ms != null && a.locked_ms <= t && t < a.unlocked_ms);
+    saving.textContent = sum((a) => a.unlocked_ms != null && a.unlocked_ms <= t && t < a.ms);
+    done.textContent = sum((a) => a.ms <= t);
+    future.style.width = `${100 - (100 * t) / end}%`;
+    future.hidden = t >= end;
+    slider.value = (1000 * t) / end;
+    slider.setAttribute("aria-valuetext", `${Math.round(t)} ms`);
+    clock.textContent = `${Math.round(t)} ms`;
+  }
+  const mine = { frame: 0, at: 0, playing: false };
+  race = mine;
+  function stop() { cancelAnimationFrame(mine.frame); mine.playing = false; play.textContent = "Play"; }
+  function start() {
+    if (mine.at >= end) mine.at = 0;
+    mine.playing = true; play.textContent = "Pause";
+    let last = performance.now();
+    const step = (now) => {
+      mine.at = Math.min(end, mine.at + ((now - last) * end) / 9000);
+      last = now;
+      show(mine.at);
+      if (mine.at >= end) stop(); else mine.frame = requestAnimationFrame(step);
+    };
+    mine.frame = requestAnimationFrame(step);
+  }
+  play.onclick = () => (mine.playing ? stop() : start());
+  slider.oninput = () => { stop(); mine.at = (slider.value * end) / 1000; show(mine.at); };
+
+  $("raced").hidden = false;
+  $("raced").replaceChildren(
+    h("h3", {}, `${station.call_sign}, ${when(target.airs_at)}: ${won.length} of ${answers.length} got a spot, in ${Math.round(end)} ms`),
+    h("div", { class: "counts" }, c1, c2, c3, c4, c5),
+    h("div", { class: "chart", role: "img",
+      "aria-label": "One line per buyer, in order of their answers. The times when buyers have the lock never overlap. The table below has the numbers." },
+      ...rows, future),
+    h("div", { class: "axis num" }, ...[0, .25, .5, .75, 1].map((f) => h("span", {}, `${Math.round(end * f)} ms`))),
+    h("div", { class: "play" }, play, slider, clock),
+    readout,
+    h("div", { class: "key" },
+      h("span", {}, dot("var(--wait)"), "Has a connection, waits for the lock"),
+      h("span", {}, dot("var(--won)"), "Has the lock, gets a spot"),
+      h("span", {}, dot("var(--lock)"), others ? "Has the lock, is refused" : "Has the lock, finds the break full"),
+      h("span", {}, dot("var(--other)"), "Freed the lock, saves the answer"),
+      h("span", {}, "Empty before the line: waits for a connection")),
+    h("p", { style: "margin:14px 0 0;max-width:72ch" }, `One line is one buyer. The app had up to ${pool} database connections in use, so at most `
+      + `${pool} buyers could wait inside Postgres and the rest queued in the app. The lock never has two owners. `
+      + "A booking keeps the lock until it is committed. A refusal frees it first and then saves its answer, so refusals hold up the line for less time."),
+    h("details", {}, h("summary", {}, "Show the numbers"),
+      h("div", { class: "scroll", tabindex: 0 }, h("table", {},
+        h("thead", {}, h("tr", {}, ...["Buyer", "Answer", "Connected, ms", "Got the lock, ms", "Freed it, ms", "Answered, ms"].map((t) => h("th", {}, t)))),
+        h("tbody", {}, ...answers.map((a) => h("tr", { class: "num" }, ...[`${a.advertiser}, ${a.category.toLowerCase()}`,
+          says(a), r(a.connected_ms), r(a.locked_ms), r(a.unlocked_ms), r(a.ms)].map((t) => h("td", {}, t)))))))));
+  if (calm) { mine.at = end; show(end); play.textContent = "Play"; } else start();
+}
+
+// --- bumping ---------------------------------------------------------------
+
+const CLASS = { IP: "can always be bumped", P2: "7 days' notice", P1: "14 days' notice", FIXED: "never bumped" };
+const INSIDE = [
+  { who: 0, category: "Grocery", cls: "IP", rate: 10000 },
+  { who: 1, category: "Furniture", cls: "IP", rate: 15000 },
+  { who: 2, category: "Law firms", cls: "P2", rate: 30000 },
+  { who: 3, category: "Auto dealers", cls: "FIXED", rate: 80000 },
+];
+const NEW = [
+  { who: 4, category: "Healthcare", cls: "P1", rate: 60000, about: "Competes with nobody here" },
+  { who: 5, category: "Furniture", cls: "P1", rate: 60000, about: "Competes with the furniture spot" },
+  { who: 4, category: "Healthcare", cls: "P1", rate: 60000, seconds: 60, about: "Needs the room of two spots" },
+  { who: 4, category: "Healthcare", cls: "IP", rate: 10000, about: "Pays no more than anyone here" },
+  { who: 6, category: "Law firms", cls: "P1", rate: 60000, about: "Competes with a spot that needs notice" },
+  { who: 7, category: "Auto dealers", cls: "P1", rate: 90000, about: "Competes with a fixed spot" },
+];
+const WHY = {
+  class_or_rate_not_lower: "Stays: its class or price isn't lower",
+  inside_notice: "Stays: it airs in under 7 days, too late to give notice",
+  fixed: "Stays: fixed spots are never bumped",
+  held: "Stays: it's only held, not confirmed",
+};
+const bump = { target: null, spots: [], changed: false, busy: false };
+
+/** An order line. The key makes a reload find the same one for a day. */
+async function lineFor(b) {
+  const day = new Date().toISOString().slice(0, 10);
+  const key = `demo-how-${day}-${daypart.id}-${b.who}-${b.category}-${b.cls}-${b.rate}-${b.seconds ?? 30}`.replaceAll(" ", "-");
+  const order = await post("/orders", { key: `${key}-order`, body: { agency: "Demo",
+    advertiser_id: ref.advertisers[b.who].id,
+    product_category_id: ref.categories.find((c) => c.name === b.category).id } });
+  return post(`/orders/${order.id}/lines`, { key: `${key}-line`, body: {
+    daypart_id: daypart.id, class_id: classId(b.cls), flight_start: "2020-01-01", flight_end: "2100-01-01",
+    length_seconds: b.seconds ?? 30, spots_per_week: 1000, rate_cents: b.rate } });
+}
+
+/** Four confirmed spots in an empty break. Gives the previous break back first. */
+async function fill() {
+  await Promise.allSettled(bump.spots.map((s) => post(`/spots/${s.id}/cancel`)));
+  bump.spots = [];
+  const target = await emptyBreak(2, 6);
+  const spots = await Promise.all(INSIDE.map(async (b) => {
+    const line = await lineFor(b);
+    const hold = await post("/holds", { body: { order_line_id: line.id, spots: [{ break_id: target.break_id }], ttl_seconds: 60 } });
+    await post(`/holds/${hold.id}/confirm`);
+    return { ...b, id: hold.spots[0].id };
+  }));
+  Object.assign(bump, { target, spots, changed: false });
+}
+
+function card(b, extra = {}) {
+  return h("div", { class: `slot ${extra.class ?? ""}${b.seconds === 60 ? " wide" : ""}` },
+    h("strong", {}, b.category),
+    h("span", { class: "num" }, `${money(b.rate)}, ${b.seconds ?? 30} s`),
+    h("small", {}, `${b.cls}: ${CLASS[b.cls]}`),
+    extra.why && h("span", { class: `why ${extra.tone ?? "muted"}` }, extra.why));
+}
+
+function drawCases(chosen = null) {
+  $("cases").replaceChildren(...NEW.map((b, i) => h("button", { disabled: bump.busy, "aria-pressed": String(i === chosen),
+    onclick: () => tryBump(i) },
+    h("strong", {}, `${b.category}, ${b.cls}, ${money(b.rate)}${b.seconds ? `, ${b.seconds} s` : ""}`),
+    h("small", {}, b.about))));
+  $("follow")?.toggleAttribute("disabled", bump.busy);
+}
+function drawBreak() {
+  $("place").textContent = `${station.call_sign}, ${when(bump.target.airs_at)}: 120 of 120 seconds sold`;
+  $("slots").replaceChildren(...bump.spots.map((b) => card(b)));
+}
+
+async function tryBump(i) {
+  if (bump.busy) return;
+  bump.busy = true;
+  drawCases(i);
+  $("verdict").textContent = "";
+  const b = NEW[i];
+  try {
+    if (bump.changed || !bump.target) await fill();
+    drawBreak();
+    const line = await lineFor(b);
+    if (!calm) await sleep(500); // time to see the full break first
+    try {
+      const done = await post("/preemptions", { role: "traffic",
+        body: { order_line_id: line.id, break_ids: [bump.target.break_id] } });
+      bump.changed = true;
+      const gone = new Set(done.preempted.map((s) => s.id));
+      const lost = bump.spots.filter((s) => gone.has(s.id));
+      $("slots").replaceChildren(
+        card(b, { class: "new", why: "Booked and confirmed", tone: "good" }),
+        ...bump.spots.filter((s) => !gone.has(s.id)).map((s) => card(s, { why: "Stays" })),
+        ...lost.map((s) => card(s, { class: "out", tone: "bad",
+          why: s.category === b.category ? "Bumped: a competitor can't share the break" : "Bumped: lowest class and price" })));
+      $("verdict").textContent = `The ${b.category.toLowerCase()} buyer is in. Bumped in the same transaction: ${lost.map((s) => s.category.toLowerCase()).join(" and ")}.`;
+      bump.spots = [...bump.spots.filter((s) => !gone.has(s.id)), ...done.spots.map((s) => ({ ...b, id: s.id }))];
+      follow(done.preempted[0], lost[0], lost.length).catch(fail);
+    } catch (error) {
+      if (error.code !== "preemption_not_possible") throw error;
+      const why = new Map(error.blockedBy.map((x) => [x.spot_id, x.reason]));
+      const rival = bump.spots.some((s) => s.category === b.category);
+      $("slots").replaceChildren(...bump.spots.map((s) => card(s, why.has(s.id)
+        ? { why: WHY[why.get(s.id)] ?? why.get(s.id), tone: "bad" }
+        : { why: rival ? "Stays: bumping it wouldn't help" : "Could go, but that isn't enough" })));
+      $("verdict").textContent = `The ${b.category.toLowerCase()} buyer is refused and nothing changed. `
+        + (rival ? "Its competitor can't be bumped, and competitors can't share a break." : "No spot here can make room for it.");
+    }
+    $("problem").hidden = true;
+  } catch (error) { fail(error); }
+  bump.busy = false;
+  drawCases(i);
+}
+
+// --- makegood --------------------------------------------------------------
+
+const STEP = {
+  bumped: ["The spot is bumped", "The event is saved in the same transaction, in the outbox table."],
+  sent: ["The relay marks the event as sent", "It reads the outbox and sends to the queue. After a crash it sends again."],
+  received: ["The planner receives it", "It writes down the event's id, so a second copy does nothing."],
+  offered: ["The planner makes an offer", "It holds the next break with room and no competitor."],
+  accepted: ["The buyer accepts", "The hold becomes a confirmed spot."],
+  rejected: ["The buyer rejects", "The held seconds are free again. The spot stays on the open list."],
+  expired: ["The offer expires", "The held seconds are free again."],
+};
+let following = 0;
+
+async function allOffers() {
+  const items = [];
+  let cursor = null;
+  do {
+    const page = await get(`/makegood-offers?status=offered&limit=200${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`);
+    items.push(...page.items);
+    cursor = page.next_cursor;
+  } while (cursor);
+  return items;
+}
+
+async function follow(spot, b, howMany) {
+  following += 1;
+  const run = following;
+  let offer = null, answered = false, note = "", busy = false;
+  const read = async () => {
+    const steps = [];
+    for (const e of await call("GET", `/demo/events/${spot.id}`)) {
+      if (e.type === "booking.spot.preempted.v1") {
+        steps.push(["bumped", e.created_at]);
+        if (e.published_at) steps.push(["sent", e.published_at]);
+        if (e.received_at) steps.push(["received", e.received_at]);
+      } else steps.push([e.type.split(".")[2], e.created_at]);
+    }
+    return steps.map(([name, at]) => ({ name, at: Date.parse(at) })).sort((x, y) => x.at - y.at);
+  };
+  const draw = (steps) => {
+    if (run !== following) return;
+    const zero = steps[0]?.at ?? 0;
+    const system = steps.filter((s) => ["bumped", "sent", "received", "offered"].includes(s.name));
+    const span = Math.max(1, ...system.map((s) => s.at - zero));
+    const early = steps.findIndex((s) => s.name === "received") < steps.findIndex((s) => s.name === "sent")
+      && steps.some((s) => s.name === "received");
+    const answer = (verb) => async () => {
+      busy = true; draw(steps);
+      try { await post(`/makegood-offers/${offer.id}/${verb}`); answered = true; $("problem").hidden = true; } catch (error) { fail(error); }
+      busy = false; draw(await read());
+    };
+    $("path").replaceChildren(h("div", {},
+      h("p", {}, `Following the ${b.category.toLowerCase()} spot${howMany > 1 ? ", the first of the two" : ""}. Real times, from the database.`),
+      ...steps.map((s) => h("div", { class: "step" },
+        h("div", {}, h("strong", {}, STEP[s.name]?.[0] ?? s.name), h("small", {}, STEP[s.name]?.[1] ?? "")),
+        h("div", { class: "lane", "aria-hidden": "true" }, system.includes(s) && h("i", { style: `left:${(100 * (s.at - zero)) / span}%` })),
+        h("span", { class: "num" }, s.at - zero < 1000 ? `+${s.at - zero} ms` : `+${((s.at - zero) / 1000).toFixed(1)} s`))),
+      offer && h("div", { class: "swap" },
+        h("div", {}, h("small", {}, "Lost"), `${station.call_sign}, ${when(spot.airs_at)}`),
+        h("div", {}, h("small", {}, answered ? "Offered" : "Offered, held for 3 days"), `${station.call_sign}, ${when(offer.hold.spots[0].airs_at)}`)),
+      offer && !answered && h("div", { class: "row" },
+        h("button", { class: "main", disabled: busy, onclick: answer("accept") }, "Accept"),
+        h("button", { disabled: busy, onclick: answer("reject") }, "Reject")),
+      note && h("p", { class: "muted", role: "status", style: "margin-top:12px" }, note),
+      early && h("p", { class: "muted", style: "margin-top:12px" },
+        "The planner can be faster than the relay's own note that it sent the event. That is normal.")));
+  };
+  const started = Date.now();
+  while (run === following && !offer) {
+    const steps = await read();
+    if (steps.some((s) => s.name === "offered")) {
+      offer = (await allOffers()).find((o) => o.preempted_spot_id === spot.id) ?? null;
+    }
+    const slow = Date.now() - started > 10000;
+    note = offer ? "" : slow ? "No offer yet. Is `just worker` running?" : "Waiting for the worker…";
+    draw(steps);
+    if (!offer) await sleep(slow ? 2000 : 300);
+  }
+}
+
+// --- start -----------------------------------------------------------------
+
+async function start() {
+  Object.assign(ref, await reference());
+  station = ref.stations[0];
+  daypart = ref.dayparts.find((d) => d.station_id === station.id && d.code === "PRIME");
+  $("race").onclick = runRace;
+  $("follow").onclick = () => tryBump(0);
+  $("race").disabled = false;
+  bump.busy = true; drawCases();
+  await fill();
+  bump.busy = false; drawBreak(); drawCases();
+}
+start().catch(fail);
+</script>
+</body>
+</html>

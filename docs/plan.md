@@ -128,12 +128,17 @@ pinned at bootstrap after checking current docs.
 - **Done:** a 5-minute walkthrough rehearsed; every number links to a committed result. **The
   project is done.**
 
-### Added after phase 6: a demo page
+### Added after phase 6: the demo pages
 
 - **Built:** one static page at `/demo`, only in development, that uses the public API: hold, confirm,
   bump, answer the makegood offer, and 100 buyers at the same moment. That burst starts on the server,
   because a browser opens about 6 connections at a time.
-- **Tests:** the page doesn't exist outside development; a rush fills the break and no more.
+- **Built next:** `/demo/how-it-works` shows what happens inside, from real measurements: when each of
+  the 100 requests waited for a connection and for the row lock, which spots a bump takes and why it is
+  refused, and the way of the event from the outbox to the makegood offer. The timings come from
+  SQLAlchemy's hooks, so the booking code has no demo code in it.
+- **Tests:** the pages don't exist outside development; a rush fills the break and no more; the lock has
+  one owner at a time; the event path shows one spot only.
 
 ### Optional extras, in order ([later.md](later.md))
 
