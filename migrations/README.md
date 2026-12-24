@@ -111,6 +111,14 @@ uv run python -m migrations.lint
 Squawk refuses it: building the index the normal way blocks every write to `spots` until it's done. Undo it with
 `git restore migrations/versions`.
 
-Tests don't catch everything here. With `LOCK_TIMEOUT` at `"3s"`, the setting that stopped bookings in the
-[drill](../docs/postmortems/migration-lock.md), all the migration tests still pass. They check that a migration
-is tried again, not how long bookings wait behind one.
+Then set `LOCK_TIMEOUT` in `env.py` to `"3s"`, the setting that stopped bookings in the
+[drill](../docs/postmortems/migration-lock.md). Squawk has nothing against it, and the integration tests still
+pass, because they check that a migration is tried again and not how long bookings wait behind it. A unit test
+compares the two timeouts instead:
+
+```sh
+uv run pytest tests/unit/test_migration_lint.py
+```
+
+It fails when the migration waits longer than half as long as a booking does. Undo it with
+`git restore migrations/env.py`.
