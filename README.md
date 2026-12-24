@@ -6,6 +6,10 @@ got bumped.
 
 Python 3.14, FastAPI, Postgres 18, one modular monolith. A learning project, built to production standards.
 
+![The demo page: 100 buyers want one break with room for 4, and 4 get a spot](docs/img/demo.jpg)
+
+_The demo page, at `/demo` in development: 100 buyers ask for the same break at the same moment._
+
 ## The problem
 
 Two account executives sell the last 30 seconds of the late news at the same moment. Two car dealers land
@@ -98,7 +102,7 @@ just setup      # dependencies and git hooks
 just up         # Postgres, ElasticMQ and Grafana (http://localhost:3010)
 just migrate
 just seed       # stations, 52 weeks of breaks, development API keys
-just dev        # http://localhost:8010/docs
+just dev        # the demo: http://localhost:8010/demo, the API: http://localhost:8010/docs
 just worker     # in another terminal: sweeper, outbox relay, makegood planner
 just check      # everything CI runs
 just load up    # a separate stack for load tests; then: just load all, just drill migration
