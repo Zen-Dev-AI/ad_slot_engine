@@ -26,7 +26,8 @@ You don't need to know the TV business. Five words are enough:
 
 To see it work first, run the [demo pages](../src/ad_sales/entrypoints/demo/README.md). For the proof under
 load, see [`loadtest/`](../loadtest/README.md) and [the results](../docs/load-test.md). Why each choice was
-made, and what was rejected, is in the [design](../docs/design.md).
+made, and what was rejected, is in the [design](../docs/design.md). For longer lessons, go on to
+[system design](../system-design/README.md).
 
 Each page ends with questions. Answer them before you open the answer.
 

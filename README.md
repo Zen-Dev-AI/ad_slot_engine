@@ -119,6 +119,8 @@ Or the whole app in Linux containers: `docker compose --profile app up --build`.
 
 - **[Start here](concepts/README.md)** to learn from the project: the ideas, one request traced through every
   file, and what to rebuild yourself. The main folders have a README next to the code.
+- [System design lessons](system-design/README.md): longer pages on the database, locks and the outbox, with the
+  alternatives.
 - [Design](docs/design.md): requirements, estimates, data model, invariants, contention, holds,
   preemption, events, failure modes, decisions.
 - [Contention](docs/contention.md), [load test](docs/load-test.md) and

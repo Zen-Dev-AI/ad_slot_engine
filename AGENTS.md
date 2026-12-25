@@ -48,6 +48,7 @@ shared factory (psycopg's async mode doesn't work with Windows' default loop).
   results, postmortems, generated OpenAPI and event schemas.
 - `concepts/`: the ideas, without source code; its README is the start page. A `README.md` in
   `services/`, `adapters/`, `platform/`, `demo/`, `migrations/` and `loadtest/` explains that code.
+- `system-design/`: longer lessons, with quoted code: context, alternatives and what goes wrong.
 
 ## Rules
 
@@ -82,6 +83,6 @@ shared factory (psycopg's async mode doesn't work with Windows' default loop).
 - Log with structlog, as events with fields: `log.info("hold_placed", hold_id=...)`.
 - **Docs are claims.** If code and docs disagree, fix one of them in the same change. Load-test,
   benchmark and chaos results are committed raw, or the doc says they're local only.
-- **Source snippets live only in feature READMEs**, under a line like ``From `locks.py`:``.
+- **Source snippets live only in feature READMEs and `system-design/`**, under a line like ``From `locks.py`:``.
   `tests/unit/test_snippets.py` checks them, and every relative link.
 - Ask before committing or pushing. Conventional Commits.

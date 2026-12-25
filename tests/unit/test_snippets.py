@@ -19,7 +19,7 @@ from textwrap import dedent
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-FOLDERS = ("docs", "concepts", "src", "migrations", "loadtest")
+FOLDERS = ("docs", "concepts", "system-design", "src", "migrations", "loadtest")
 # Commands, output and diagrams. Every other block counts as source code.
 NOT_SOURCE = {"", "sh", "powershell", "text", "mermaid"}
 FENCE = re.compile(r"^```(.*?)^```$", re.MULTILINE | re.DOTALL)
